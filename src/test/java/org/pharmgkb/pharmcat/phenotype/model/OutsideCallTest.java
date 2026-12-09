@@ -165,9 +165,28 @@ class OutsideCallTest {
     assertEquals("*1/*80+*28", oc.getDiplotype());
     assertEquals(List.of("Converting outside call for UGT1A1 from '*80 + *28', to '*80+*28'."), oc.getWarnings());
 
+    // sub-alleles in tandem arrangements
+    oc = new OutsideCall(s_env, "CYP2D6\t*68.001 + *4.001/*10", 1);
+    assertEquals("*68 + *4/*10", oc.getDiplotype());
+    assertEquals(List.of("PharmCAT does not support sub-alleles for CYP2D6. Using '*68 + *4' instead of " +
+        "'*68.001 + *4.001'."), oc.getWarnings());
+
+    oc = new OutsideCall(s_env, "CYP2D6\t*36.002+*10.003/*1", 1);
+    assertEquals("*36 + *10/*1", oc.getDiplotype());
+    assertEquals(2, oc.getWarnings().size());
+    assertEquals(0, oc.getWarnings().stream().filter(w -> w.startsWith("Undocumented")).count());
+
     // combinations are left alone
     oc = new OutsideCall(s_env, "CYP2D6\t[*3+*4]/*1", 1);
     assertEquals("[*3+*4]/*1", oc.getDiplotype());
+
+    // but sub-alleles in combinations are stripped
+    oc = new OutsideCall(s_env, "CYP2D6\t[*2.001 + *3.002]/*1", 1);
+    assertEquals("[*2 + *3]/*1", oc.getDiplotype());
+    assertEquals(2, oc.getWarnings().size());
+    assertEquals("PharmCAT does not support sub-alleles for CYP2D6. Using '[*2 + *3]' instead of " +
+        "'[*2.001 + *3.002]'.", oc.getWarnings().get(0));
+    assertTrue(oc.getWarnings().get(1).startsWith("Undocumented"));
 
     // other genes are left alone
     oc = new OutsideCall(s_env, "DPYD\tc.1905+1G>A (*2A)/Reference", 1);

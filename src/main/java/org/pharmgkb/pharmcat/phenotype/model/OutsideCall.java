@@ -124,13 +124,14 @@ public class OutsideCall implements Comparable<OutsideCall> {
       if (m_gene.equals("CYP2D6")) {
         alleles = alleles.stream()
             .map(a -> {
-              Matcher m = CYP2D6_SUBALLELE_PATTERN.matcher(a);
-              if (m.matches()) {
-                m_warnings.add("PharmCAT does not support sub-alleles for " + m_gene + ". Using '" + m.group(1) +
+              // not using matches() because allele might be a tandem arrangement (e.g. *68.001 + *4.001)
+              // or a combination (e.g. [*2.001 + *3])
+              String fixed = CYP2D6_SUBALLELE_PATTERN.matcher(a).replaceAll("$1");
+              if (!fixed.equals(a)) {
+                m_warnings.add("PharmCAT does not support sub-alleles for " + m_gene + ". Using '" + fixed +
                     "' instead of '" + a + "'.");
-                return m.group(1);
               }
-              return a;
+              return fixed;
             })
             .toList();
 
