@@ -688,16 +688,39 @@ def test_fill_reference():
     assert ['0', '0/0'] == utils._fill_reference(2, 'chrX', [True, False], is_phased=False)
 
 
-def test_fill_reference_keeps_missing_alleles_missing():
-    assert ['./.', '0/0', '0/0', './0', '0/.', '0/0'] == utils._fill_reference(
-        6, 'chr6', is_phased=False, sample_gts=['./.', '0/0', '0/1', './1', '1/.', '1/1'])
-    assert ['.|.', '0|0', '0|0', '.|0', '0|.', '0|0'] == utils._fill_reference(
-        6, 'chr6', sample_gts=['.|.', '0|0', '0|1', '.|1', '1|.', '1|1'])
-    assert ['.', '0', '0', './.'] == utils._fill_reference(
-        4, 'chrX', [True, True, True, False], is_phased=False, sample_gts=['.', '0', '1', './.'])
+def test_bcftools_norm_join_missing():
+    """
+    Pins how "bcftools norm -m+" joins genotypes when records for one position are combined, which
+    extract_pgx_variants relies on to complete multi-allelic positions (#240): joined with an all-missing record, a
+    genotype comes through unchanged (apart from the ALT index), whichever record comes first.
 
+    If this fails after a bcftools upgrade, the preprocessor can no longer fill in ALT alleles with missing genotypes.
+    """
+    header = ('##fileformat=VCFv4.2\n'
+              '##contig=<ID=chr6>\n'
+              '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+              '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t')
+    input_gts = ['0/0', '0/1', '1/1', './.', './1', '1/.', '0|0', '0|1', '1|0', '.|.', '.|1', '1|.']
+    unphased = input_gts[:6]
+    phased = input_gts[6:]
 
-def test_combine_genotypes():
-    assert ['./.', '0/1'] == utils._combine_genotypes(None, ['./.', '0/1:12'])
-    assert ['0/1', '0/1', './.', '.|1', '.'] == utils._combine_genotypes(
-        ['./.', '0/1', './.', '.|.', '.'], ['0/1', './.', './.', '.|1', '1/1'])
+    def join(input_alt: str, gts: list[str], filler: str) -> list[str]:
+        """Joins a record for input_alt with filler records for the other ALT alleles (A, C, G)."""
+        with tempfile.TemporaryDirectory() as td:
+            vcf = Path(td) / 'join.vcf'
+            with open(vcf, 'w') as f:
+                f.write(header + '\t'.join('S%d' % i for i in range(len(gts))) + '\n')
+                for alt in ['A', 'C', 'G']:
+                    alt_gts = gts if alt == input_alt else [filler] * len(gts)
+                    f.write('\t'.join(['chr6', '18130687', '.', 'T', alt, '.', 'PASS', '.', 'GT'] + alt_gts) + '\n')
+            result = utils.run([common.BCFTOOLS_PATH, 'norm', '--no-version', '-m+', str(vcf)])
+            records = [x.split('\t') for x in result.stdout.splitlines() if not x.startswith('#')]
+            assert 1 == len(records)
+            assert 'A,C,G' == records[0][4]
+            return records[0][9:]
+
+    for gts, filler in [(unphased, './.'), (phased, '.|.')]:
+        # the input record is first (A), between two filler records (C) and last (G):
+        # its ALT becomes allele 1, 2 and 3
+        for allele, input_alt in [('1', 'A'), ('2', 'C'), ('3', 'G')]:
+            assert [x.replace('1', allele) for x in gts] == join(input_alt, gts, filler)

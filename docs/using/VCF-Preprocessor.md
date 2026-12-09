@@ -325,3 +325,32 @@ PharmCAT takes this file and prepares it for use with the following commands:
 ```
 
 PharmCAT makes this indexed FASTA files available on [Zenodo](https://zenodo.org/record/7288118).
+
+### Dependence on bcftools behavior
+
+PharmCAT expects a single record for each PGx position that lists all the ALT alleles PharmCAT knows about (see
+[VCF requirements](/using/VCF-Requirements)). When your VCF has only some of those ALT alleles at a position, the
+preprocessor adds a record for each ALT allele that is absent and then uses `bcftools norm -m+` to join the records
+for that position into one.
+
+The genotypes in the records the preprocessor adds are missing (`./.`), not reference (`0/0`). This relies on how
+bcftools joins genotypes: a called allele, including a reference allele, replaces a missing one. Your genotypes
+therefore come through the join unchanged, apart from the ALT allele index:
+
+```text
+            ALT   Sample_1  Sample_2  Sample_3  Sample_4
+your VCF    C     0/1       1/1       ./.       ./1
+added       G     ./.       ./.       ./.       ./.
+result      C,G   0/1       1/1       ./.       ./1
+```
+
+In particular, a missing genotype in your VCF stays missing. It only becomes reference if you ask for that with
+`--unspecified-to-ref` or `--missing-to-ref`.
+
+Phasing is the exception. At a position where some samples are phased and others are not, the join can turn a phased
+genotype into an unphased one (`0|1` into `0/2`). The alleles are still correct.
+
+bcftools has joined genotypes this way since version 1.21, which is why that is the minimum version the preprocessor
+supports. Older versions join genotypes differently. This behavior is not described in the bcftools documentation, so
+the preprocessor's tests check it directly (`test_bcftools_norm_join_missing` in `preprocessor/tests/test_utilities.py`)
+and will fail if a future version of bcftools changes it.
