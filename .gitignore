@@ -57,6 +57,11 @@ reference.fna.bgz*
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 
+# Beads / Dolt files (added by bd init)
+*.gate.lock*
+# The whole beads workspace is per-user, not shared.
+.beads/
+
 # python directory or files
 __pycache__/
 
