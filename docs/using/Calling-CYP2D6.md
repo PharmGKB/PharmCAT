@@ -86,6 +86,7 @@ The following is a simple python script that parses StellarPGx's `summary.txt` f
 ```python
 import sys
 import os
+import re
 
 input_path = sys.argv[1] # summary.txt file from StellarPGx
 output_dir = sys.argv[2] # output directory
@@ -97,9 +98,10 @@ for entry in entries: # for each sample in the StellarPGx file
     split = entry.split("\t") # split the lines into columns
     sample = split[0] # extract the sample name
     call = split[1].strip("[] \n") # extract the sample call and strip excess spaces and brackets
+    call = re.sub(r"\s*\+\s*(?=\*)", " + ", call) # PharmCAT uses a single space on either side of the "+" in tandem arrangements
 
     if not os.path.exists(output_dir): # create the output directory if it doesn't exist yet
-        os.makedir(output_dir)
+        os.makedirs(output_dir)
 
     with open("%s/%s_cyp2d6.txt" % (output_dir,sample), "w") as outfile:
         # write the sample to a text file in the specified output directory
@@ -123,6 +125,13 @@ and `HG00436_cyp2d6.txt` would look like
 
 ```text
 CYP2D6  *71/*2x2
+```
+
+Note that PharmCAT uses a space on either side of the "+" in tandem arrangements, which StellarPGx does not include,
+so the script adds them.  `HG01190_cyp2d6.txt` would look like
+
+```text
+CYP2D6  *5/*68 + *4
 ```
 
 We urge you to manually verify that the calls in the PharmCAT-ready files correspond to the StellarPGx output.

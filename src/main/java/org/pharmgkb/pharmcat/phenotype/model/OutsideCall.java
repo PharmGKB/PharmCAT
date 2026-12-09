@@ -26,6 +26,8 @@ import org.pharmgkb.pharmcat.util.HaplotypeNameComparator;
 public class OutsideCall implements Comparable<OutsideCall> {
   public static final Pattern CYP2D6_SUBALLELE_PATTERN = Pattern.compile("(\\*\\d+)\\.\\d+");
   public static final Pattern HLA_SUBALLELE_PATTERN = Pattern.compile("(\\*\\d+:\\d+)((?::\\d+)+)");
+  /** Matches a "+" (and any whitespace around it) that is followed by a star allele. */
+  private static final Pattern sf_plusJoinPattern = Pattern.compile("\\s*\\+\\s*(?=\\*)");
   private static final Splitter sf_lineSplitter = Splitter.on("\t").trimResults();
   private static final Splitter sf_diplotypeSplitter = Splitter.on("/").trimResults();
   private static final String sf_diplotypeSeparator = "/";
@@ -100,6 +102,23 @@ public class OutsideCall implements Comparable<OutsideCall> {
           .toList();
       if (alleles.size() > 2) {
         throw new BadOutsideCallException("Line " + lineNumber + ": Too many alleles specified in " + m_diplotype);
+      }
+
+      // CYP2D6 joins star alleles with " + " and UGT1A1 joins them with "+" (combinations are left as is)
+      if (m_gene.equals("CYP2D6") || m_gene.equals("UGT1A1")) {
+        String plus = m_gene.equals("CYP2D6") ? " + " : "+";
+        alleles = alleles.stream()
+            .map(a -> {
+              if (a.startsWith("[")) {
+                return a;
+              }
+              String fixed = sf_plusJoinPattern.matcher(a).replaceAll(plus);
+              if (!fixed.equals(a)) {
+                m_warnings.add("Converting outside call for " + m_gene + " from '" + a + "', to '" + fixed + "'.");
+              }
+              return fixed;
+            })
+            .toList();
       }
 
       if (m_gene.equals("CYP2D6")) {

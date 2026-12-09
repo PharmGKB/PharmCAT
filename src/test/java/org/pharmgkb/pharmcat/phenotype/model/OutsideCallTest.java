@@ -1,5 +1,6 @@
 package org.pharmgkb.pharmcat.phenotype.model;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -123,17 +124,55 @@ class OutsideCallTest {
     OutsideCall oc = new OutsideCall(s_env, "UGT1A1\t*80+*28", 11);
     assertEquals(0, oc.getWarnings().size());
 
+    // "+" gets normalized, *2 is undocumented
     oc = new OutsideCall(s_env, "UGT1A1\t*2/*80 + *28", 11);
-    oc.getWarnings().forEach(System.out::println);
-    assertEquals("*2/*80 + *28", oc.getDiplotype());
+    assertEquals("*2/*80+*28", oc.getDiplotype());
     assertEquals(2, oc.getWarnings().size());
-    assertTrue(oc.getWarnings().stream().allMatch(w -> w.startsWith("Undocumented")));
+    assertEquals(1, oc.getWarnings().stream().filter(w -> w.startsWith("Undocumented")).count());
+    assertEquals(1, oc.getWarnings().stream().filter(w -> w.startsWith("Converting")).count());
 
     oc = new OutsideCall(s_env, "UGT1A1\t[*80 + *28]/*1", 11);
     //oc.getWarnings().forEach(System.out::println);
     assertEquals("[*80 + *28]/*1", oc.getDiplotype());
     assertEquals(1, oc.getWarnings().size());
     assertTrue(oc.getWarnings().get(0).startsWith("Undocumented"));
+  }
+
+
+  @Test
+  void testNormalizePlus() {
+    // CYP2D6 uses " + "
+    OutsideCall oc = new OutsideCall(s_env, "CYP2D6\t*68 + *4/*10", 1);
+    assertEquals("*68 + *4/*10", oc.getDiplotype());
+    assertEquals(0, oc.getWarnings().size());
+
+    for (String call : List.of("*68+*4/*10", "*68 +*4/*10", "*68+ *4/*10", "*68  +  *4/*10")) {
+      oc = new OutsideCall(s_env, "CYP2D6\t" + call, 1);
+      assertEquals("*68 + *4/*10", oc.getDiplotype(), call);
+      assertEquals(List.of("Converting outside call for CYP2D6 from '" + call.substring(0, call.indexOf("/")) +
+          "', to '*68 + *4'."), oc.getWarnings(), call);
+    }
+
+    oc = new OutsideCall(s_env, "CYP2D6\t*13+*68x2+*4/*36+*10", 1);
+    assertEquals("*13 + *68x2 + *4/*36 + *10", oc.getDiplotype());
+    assertEquals(List.of(
+        "Converting outside call for CYP2D6 from '*13+*68x2+*4', to '*13 + *68x2 + *4'.",
+        "Converting outside call for CYP2D6 from '*36+*10', to '*36 + *10'."
+    ), oc.getWarnings());
+
+    // UGT1A1 uses "+"
+    oc = new OutsideCall(s_env, "UGT1A1\t*1/*80 + *28", 1);
+    assertEquals("*1/*80+*28", oc.getDiplotype());
+    assertEquals(List.of("Converting outside call for UGT1A1 from '*80 + *28', to '*80+*28'."), oc.getWarnings());
+
+    // combinations are left alone
+    oc = new OutsideCall(s_env, "CYP2D6\t[*3+*4]/*1", 1);
+    assertEquals("[*3+*4]/*1", oc.getDiplotype());
+
+    // other genes are left alone
+    oc = new OutsideCall(s_env, "DPYD\tc.1905+1G>A (*2A)/Reference", 1);
+    assertEquals("c.1905+1G>A (*2A)/Reference", oc.getDiplotype());
+    assertEquals(0, oc.getWarnings().size());
   }
 
 

@@ -211,7 +211,7 @@ for more than one star (*) allele. Examples:
 > * `[*6 + *14 + g.94781859G>A]/*13`
 
 PharmCAT's syntax for combinations uses square brackets to reflect that it is a variation on one gene copy and to
-distinguish it from gene duplications (e.g. tandem arrangements like CYP2D6 `*36+*10`).
+distinguish it from gene duplications (e.g. tandem arrangements like CYP2D6 `*36 + *10`).
 
 
 ### Unphased Data

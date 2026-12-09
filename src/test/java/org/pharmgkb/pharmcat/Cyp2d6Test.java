@@ -398,6 +398,34 @@ public class Cyp2d6Test {
   }
 
 
+  /**
+   * Tandem arrangements that don't use PharmCAT's " + " syntax should get normalized and still get a phenotype.
+   */
+  @Test
+  void tandemWithoutSpacesInOutsideCalls(TestInfo testInfo) throws Exception {
+    Path outsideCallPath = TestUtils.createTestFile(testInfo,".tsv");
+    try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(outsideCallPath))) {
+      writer.println("CYP2D6\t*68+*4/*10");
+      writer.println("UGT1A1\t*1/*80 + *28");
+    }
+
+    PipelineWrapper testWrapper = new PipelineWrapper(testInfo, false);
+    testWrapper.getVcfBuilder()
+        .reference("CYP2C19");
+    testWrapper.executeWithOutsideCalls(outsideCallPath);
+
+    testWrapper.testPrintCalls("CYP2D6", "*10/*68 + *4");
+    testWrapper.testSourcePhenotype("CYP2D6", "Intermediate Metabolizer");
+    GeneReport geneReport = testWrapper.getContext().getGeneReport("CYP2D6");
+    assertNotNull(geneReport);
+    assertEquals(1, geneReport.getSourceDiplotypes().size());
+    assertEquals("0.25", geneReport.getSourceDiplotypes().first().getActivityScore());
+
+    testWrapper.testPrintCalls("UGT1A1", "*1/*80+*28");
+    testWrapper.testSourcePhenotype("UGT1A1", "Intermediate Metabolizer");
+  }
+
+
   PipelineWrapper checkCombination(TestInfo testInfo, String diplotype, String phenotype, boolean filenameFromDiplotype)
       throws Exception {
     Path outsideCallPath;

@@ -136,6 +136,10 @@ Syntax:
     * CYP2D6 `*68 + *4/*10`
     * CYP2D6 `*2/*36 + *10`
 
+  PharmCAT uses a space on either side of the "+" for CYP2D6.  Many genotyping tools write these without spaces
+  (e.g. `*68+*4/*10`).  PharmCAT will convert these to its own format (`*68 + *4/*10`) and add a warning that it has
+  done so.
+
 In addition to only recognizing gene duplications defined in PharmVar, PharmCAT also only recognizes copy number
 variations that have a function assignment from CPIC.
 Consult the [CYP2D6 phenotypes list](/Phenotypes-List#cyp2d6) for the full list.
