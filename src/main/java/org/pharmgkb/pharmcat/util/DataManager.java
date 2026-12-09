@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,8 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.apache.commons.io.FileUtils;
 import org.jspecify.annotations.Nullable;
@@ -52,6 +55,8 @@ public class DataManager {
   private static final String ALLELES_FILE_NAME = "allele_translations.json";
   private static final String PHENOYTPES_NAME = "phenotypes.json";
   private static final String sf_zipFileName = "pharmcat.zip";
+  /** Matches a "+" (and any whitespace around it) that is followed by a star allele. */
+  private static final Pattern sf_plusJoinPattern = Pattern.compile("(\\s*\\+\\s*)\\*");
   private static final String sf_googleSheetUrlFmt = "https://docs.google.com/spreadsheets/d/%s/export?format=tsv";
 
   private final DataSerializer m_dataSerializer = new DataSerializer();
@@ -266,6 +271,7 @@ public class DataManager {
     for (DefinitionFile df : parseDefinitionFiles(downloadDir)) {
       df.setSource(DataSource.CLINPGX);
       df.validateAlleleNames();
+      validatePlusUsage(df.getGeneSymbol(), df.getNamedAlleles().stream().map(NamedAllele::getName).toList());
       // strip structural variants since they are unmatchable
       // do this immediately because everything else assumes no structural variants
       InternalWrapper.removeStructuralVariants(df);
@@ -508,6 +514,8 @@ public class DataManager {
           throw new IllegalStateException("Multiple GenePhenotypes for " + gp.getGene());
         }
 
+        validatePlusUsage(gp.getGene(), gp.getHaplotypes().keySet());
+
         // generate diplotype data
         gp.generateDiplotypes();
 
@@ -549,6 +557,40 @@ public class DataManager {
    * Validations:
    *   * check for multiple wobbles
    */
+  /**
+   * Checks how allele names use "+" to join star alleles (e.g. tandem arrangements).
+   * CYP2D6 must use " + " (with a single space on either side) and UGT1A1 must use "+" (with no spaces).
+   * No other gene is expected to join star alleles with a "+"; the documentation and outside call handling depend on
+   * this.
+   * <p>
+   * A "+" that is not followed by a star allele (e.g. HGVS names like {@code c.1905+1G>A}) is ignored.
+   *
+   * @throws IllegalStateException if an allele name does not follow its gene's convention
+   */
+  public static void validatePlusUsage(String gene, Collection<String> alleleNames) {
+    for (String name : alleleNames) {
+      Matcher m = sf_plusJoinPattern.matcher(name);
+      while (m.find()) {
+        String plus = m.group(1);
+        switch (gene) {
+          case "CYP2D6" -> {
+            if (!plus.equals(" + ")) {
+              throw new IllegalStateException("Expected CYP2D6 allele to use ' + ' (with spaces) but got: " + name);
+            }
+          }
+          case "UGT1A1" -> {
+            if (!plus.equals("+")) {
+              throw new IllegalStateException("Expected UGT1A1 allele to use '+' (without spaces) but got: " + name);
+            }
+          }
+          default -> throw new IllegalStateException("Only expecting CYP2D6 and UGT1A1 to join star alleles with '+' " +
+              "but found " + gene + " allele: " + name);
+        }
+      }
+    }
+  }
+
+
   private static void validateDefinition(DefinitionFile definitionFile) {
     if (definitionFile.getGeneSymbol().equals("CYP2D6")) {
       return;
