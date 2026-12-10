@@ -1,11 +1,13 @@
 package org.pharmgkb.pharmcat.haplotype;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -1498,6 +1500,185 @@ public class NamedAlleleMatcherTest {
       System.out.println("\t" + result.getVcfWarnings().get(key));
     }
   }
+
+  /**
+   * A single ALT allele on an autosome cannot be interpreted as a diplotype, however it is written.
+   * This is the only TPMT position in the VCF.
+   */
+  @Test
+  void testSingleAltAlleleOnAutosomeIsNotCalled(TestInfo testInfo) throws Exception {
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("single-alt.vcf");
+    for (String gt : List.of("1", "./1", "1/.", "1|.", ".|1")) {
+      Files.writeString(vcfFile, """
+          ##fileformat=VCFv4.2
+          ##contig=<ID=chr6,assembly=GRCh38.p13,species="Homo sapiens">
+          ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+          #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+          chr6\t18130687\trs1142345\tT\tC\t.\tPASS\t.\tGT\t%s
+          """.formatted(gt));
+
+      Result result = new TestVcfBuilder(testInfo).getMatcher(false, true, false).call(new VcfFile(vcfFile), null);
+
+      GeneCall geneCall = result.getGeneCalls().stream()
+          .filter(gc -> gc.getGene().equals("TPMT"))
+          .findFirst()
+          .orElseThrow();
+      assertEquals(List.of(), printMatches(geneCall), "GT=" + gt);
+    }
+  }
+
+  /**
+   * A haploid GT on an autosome among normal diploid calls is not called.
+   * This pins existing behavior: it was already not called before haploid GTs were treated as partial.
+   */
+  @Test
+  void testHaploidOnAutosomeAmongDiploidPositionsIsNotCalled(TestInfo testInfo) throws Exception {
+    TestVcfBuilder vcfBuilder = new TestVcfBuilder(testInfo)
+        .forGene("TPMT");
+    Path vcfFile = vcfBuilder
+        .reference("TPMT")
+        .variationAsIs("TPMT", "rs1142345", "1", "T", "C")
+        .generate();
+
+    Result result = vcfBuilder.getMatcher(false, true, false).call(new VcfFile(vcfFile), null);
+
+    GeneCall geneCall = result.getGeneCalls().stream()
+        .filter(gc -> gc.getGene().equals("TPMT"))
+        .findFirst()
+        .orElseThrow();
+    assertEquals(List.of(), printMatches(geneCall));
+  }
+
+  /**
+   * A haploid GT on chrX is a legitimate call (one X chromosome) and must keep working.
+   */
+  @Test
+  void testHaploidOnChrXIsCalled(TestInfo testInfo) throws Exception {
+    TestVcfBuilder vcfBuilder = new TestVcfBuilder(testInfo)
+        .forGene("G6PD")
+        .male();
+    Path vcfFile = vcfBuilder
+        .variationAsIs("G6PD", "rs1050828", "1", "C", "T")
+        .generate();
+
+    Result result = vcfBuilder.getMatcher(false, true, false).call(new VcfFile(vcfFile), null);
+
+    GeneCall geneCall = result.getGeneCalls().stream()
+        .filter(gc -> gc.getGene().equals("G6PD"))
+        .findFirst()
+        .orElseThrow();
+    // not using printMatches() because a haploid match has no second haplotype
+    assertEquals(List.of("Asahi"), geneCall.getDiplotypes().stream().map(DiplotypeMatch::getName).toList());
+  }
+
+
+  /**
+   * Calls a gene from a VCF holding a single record, so that record is the only data for the gene.
+   */
+  private static GeneCall callSingleRecord(TestInfo testInfo, String gene, String record, boolean findCombinations)
+      throws Exception {
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("single-record.vcf");
+    Files.writeString(vcfFile, """
+        ##fileformat=VCFv4.2
+        ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+        %s
+        """.formatted(record));
+    Result result = new TestVcfBuilder(testInfo).getMatcher(findCombinations, true, false)
+        .call(new VcfFile(vcfFile), null);
+    return result.getGeneCalls().stream()
+        .filter(gc -> gc.getGene().equals(gene))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private static List<String> callNames(GeneCall geneCall) {
+    List<String> names = new ArrayList<>();
+    geneCall.getDiplotypes().forEach(d -> names.add("diplotype: " + d.getName()));
+    geneCall.getHaplotypeMatches().forEach(h -> names.add("haplotype: " + h.getName()));
+    return names;
+  }
+
+  private static final List<String> SINGLE_ALLELE_GTS = List.of("1", "1|.", ".|1", "1/.", "./1");
+
+  /**
+   * DPYD and RYR1 (lowest-function genes) are on diploid chromosomes: a single known allele must never be reported
+   * as a haploid match or as two copies of the same allele, even when it is the only record for the gene.
+   * However the single allele is written, the call is the same.
+   */
+  @Test
+  void testLowestFunctionGeneSingleAlleleOnlyRecord(TestInfo testInfo) throws Exception {
+    // record -> gene, expected call
+    Map<String, List<String>> records = Map.of(
+        "chr1\t97573863\trs56038477\tC\tT\t.\tPASS\t.\tGT\t",
+        List.of("DPYD", "diplotype: Reference/c.1129-5923C>G, c.1236G>A (HapB3)"),
+        "chr1\t97579893\trs75017182\tG\tC\t.\tPASS\t.\tGT\t",
+        List.of("DPYD", "diplotype: Reference/c.1129-5923C>G"),
+        "chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t",
+        List.of("DPYD", "diplotype: c.1905+1G>A (*2A)/g.97450058?"),
+        "chr19\t38433867\trs193922744\tT\tG\t.\tPASS\t.\tGT\t",
+        List.of("RYR1", "diplotype: c.38T>G/g.38433867?")
+    );
+    for (String record : records.keySet()) {
+      String gene = records.get(record).get(0);
+      for (String gt : SINGLE_ALLELE_GTS) {
+        GeneCall geneCall = callSingleRecord(testInfo, gene, record + gt, false);
+        assertEquals(List.of(records.get(record).get(1)), callNames(geneCall), record + gt);
+      }
+    }
+  }
+
+  /**
+   * A single allele among diploid reference positions is called the same way however it is written.
+   */
+  @Test
+  void testLowestFunctionGeneSingleAlleleAmongReference(TestInfo testInfo) throws Exception {
+    for (String gt : SINGLE_ALLELE_GTS) {
+      TestVcfBuilder dpydBuilder = new TestVcfBuilder(testInfo)
+          .forGene("DPYD");
+      Path vcfFile = dpydBuilder
+          .variationAsIs("DPYD", "rs3918290", gt, "C", "T")
+          .generate();
+      Result result = dpydBuilder.getMatcher(false, true, false).call(new VcfFile(vcfFile), null);
+      assertEquals(List.of("diplotype: c.1905+1G>A (*2A)/g.97450058?"),
+          callNames(result.getGeneCalls().stream().filter(gc -> gc.getGene().equals("DPYD")).findFirst().orElseThrow()),
+          "DPYD GT=" + gt);
+
+      TestVcfBuilder ryr1Builder = new TestVcfBuilder(testInfo)
+          .forGene("RYR1");
+      vcfFile = ryr1Builder
+          .variationAsIs("RYR1", "rs193922744", gt, "T", "G")
+          .generate();
+      result = ryr1Builder.getMatcher(false, true, false).call(new VcfFile(vcfFile), null);
+      assertEquals(List.of("diplotype: c.38T>G/g.38433867?"),
+          callNames(result.getGeneCalls().stream().filter(gc -> gc.getGene().equals("RYR1")).findFirst().orElseThrow()),
+          "RYR1 GT=" + gt);
+    }
+  }
+
+  /**
+   * In combination (research) mode, a single allele is reported with the other allele unknown.
+   */
+  @Test
+  void testSingleAltAlleleOnAutosomeWithCombinations(TestInfo testInfo) throws Exception {
+    for (String gt : SINGLE_ALLELE_GTS) {
+      GeneCall geneCall = callSingleRecord(testInfo, "TPMT",
+          "chr6\t18130687\trs1142345\tT\tC\t.\tPASS\t.\tGT\t" + gt, true);
+      assertEquals(List.of("diplotype: *3A/g.18130687?", "diplotype: *3C/g.18130687?"), callNames(geneCall),
+          "only record, GT=" + gt);
+
+      TestVcfBuilder vcfBuilder = new TestVcfBuilder(testInfo)
+          .forGene("TPMT");
+      Path vcfFile = vcfBuilder
+          .variationAsIs("TPMT", "rs1142345", gt, "T", "C")
+          .generate();
+      Result result = vcfBuilder.getMatcher(true, true, false).call(new VcfFile(vcfFile), null);
+      assertEquals(List.of("diplotype: *3C/g.18130687?"),
+          callNames(result.getGeneCalls().stream().filter(gc -> gc.getGene().equals("TPMT")).findFirst().orElseThrow()),
+          "among reference, GT=" + gt);
+    }
+  }
+
 
   static List<String> printMatches(GeneCall geneCall) {
     List<String> names = new ArrayList<>();

@@ -1,6 +1,7 @@
 package org.pharmgkb.pharmcat.haplotype;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,24 @@ class VcfReaderTest {
     assertEquals(2, reader.getVcfMetadata().getNumSamples());
     Map<String, SampleAllele> alleleMap = reader.getAlleleMap();
     assertEquals(15, alleleMap.size());
+  }
+
+
+  @Test
+  void testHaploidOnAutosomeWarning(TestInfo testInfo) throws Exception {
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("haploidOnAutosome.vcf");
+    Files.writeString(vcfFile, """
+        ##fileformat=VCFv4.2
+        ##contig=<ID=chr6,assembly=GRCh38.p13,species="Homo sapiens">
+        ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+        chr6\t18130687\trs1142345\tT\tC\t.\tPASS\t.\tGT\t1
+        """);
+
+    VcfReader reader = new VcfReader(vcfFile);
+
+    assertEquals(List.of("Only 1 allele found (GT=1), expecting 2. Treating the other allele as missing (like 1|.)."),
+        List.copyOf(reader.getWarnings().get("chr6:18130687")));
   }
 
 

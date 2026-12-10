@@ -504,6 +504,8 @@ public class MatchData {
         s2 += 1;
       }
     }
-    return s1 == sampleAlleles.size() || s2 == sampleAlleles.size();
+    // only a chromosome that can occur as a single copy can be haploid, however little of the sample is known
+    return (s1 == sampleAlleles.size() || s2 == sampleAlleles.size()) &&
+        sampleAlleles.stream().allMatch(a -> VcfReader.canBeHaploid(a.getChromosome()));
   }
 }

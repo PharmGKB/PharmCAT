@@ -348,8 +348,14 @@ public class VcfReader implements VcfLineParser {
             m_discardedPositions.add(chrPos);
             return;
           }
-          addWarning(chrPos, gtNonMissing.size() + " genotype found (GT=" + gt + getGeneForWarning(chrPos) +
-              "), expecting 2.");
+          if (gtArray.length == 1) {
+            // haploid GT (e.g. "1")
+            addWarning(chrPos, "Only 1 allele found (GT=" + gt + getGeneForWarning(chrPos) +
+                "), expecting 2. Treating the other allele as missing (like " + gt + "|.).");
+          } else {
+            addWarning(chrPos, gtNonMissing.size() + " genotype found (GT=" + gt + getGeneForWarning(chrPos) +
+                "), expecting 2.");
+          }
         }
       }
     }
@@ -530,6 +536,13 @@ public class VcfReader implements VcfLineParser {
       addWarning(chrPos, "Duplicate entry found in VCF; this entry trumps previous invalid entry.",
           "Duplicate entry: first valid position wins");
     }
+  }
+
+  /**
+   * Checks if a chromosome can legitimately have a single copy (and so a haploid GT).
+   */
+  static boolean canBeHaploid(String chromosome) {
+    return chromosome.equals("chrX") || sf_haploidChromosomes.contains(chromosome);
   }
 
   /**

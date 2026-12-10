@@ -42,6 +42,11 @@ public class CombinationUtil {
         break;
       }
     }
+    if (!VcfReader.canBeHaploid(alleles.get(0).getChromosome())) {
+      // a chromosome that always comes in pairs has two strands, however little of the sample is known
+      isS1Blank = false;
+      isS2Blank = false;
+    }
     Set<String> rez = new HashSet<>();
     if (!isS1Blank) {
       Map<Integer, Boolean> phaseSets = hasPhaseSets ? new HashMap<>() : null;

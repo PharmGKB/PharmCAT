@@ -99,7 +99,8 @@ public class SampleAllele implements Comparable<SampleAllele> {
     } else {
       m_allele2 = null;
       String[] gtArray = VcfReader.GT_DELIMITER.split(gt);
-      if (gtArray.length > 1 && gtArray[1].equals(".")) {
+      // a haploid GT (e.g. "1") on a chromosome that always comes in pairs is treated like "1|."
+      if ((gtArray.length > 1 && gtArray[1].equals(".")) || !VcfReader.canBeHaploid(chromosome)) {
         if (isPhased) {
           callBuilder.append("|");
         } else {

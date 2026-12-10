@@ -57,6 +57,13 @@ position will be ignored and treated as a missing position.  If the partial is a
 partial will be accepted as-is.  However, this means that the `Named Allele Matcher` will not be able to call
 a diplotype (unless the combination research mode is enabled).
 
+The exceptions are DPYD and RYR1, which are called using the lowest-function algorithm: the known allele is reported
+and the other allele is reported as unknown (e.g. `c.1905+1G>A (*2A)/g.97450058?`).  The DPYD HapB3 positions are
+handled by the HapB3 logic instead, which reports the other allele as `Reference`.
+
+A haploid genotype (e.g. `1`) on a diploid chromosome is handled the same way as a partial genotype.  A haploid
+genotype is only expected on chrX, chrY and chrM.
+
 
 ## Scoring
 
