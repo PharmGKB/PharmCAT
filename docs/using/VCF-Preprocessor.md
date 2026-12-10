@@ -355,8 +355,10 @@ result      C,G   0/1       1/1       ./.       ./1
 In particular, a missing genotype in your VCF stays missing. It only becomes reference if you ask for that with
 `--unspecified-to-ref` or `--missing-to-ref`.
 
-Phasing is the exception. At a position where some samples are phased and others are not, the join can turn a phased
-genotype into an unphased one (`0|1` into `0/2`). The alleles are still correct.
+Each sample keeps its own phasing: the genotypes that are added are phased (`.|.`) for a sample that is phased at that
+position in your VCF. If your VCF has more than one record for a position and a sample is phased in one and unphased
+in another, the result is only phased if the sample is phased in every record in which it has an ALT allele. If it has
+no ALT allele in any of them, the result is only phased if it is phased in every record in which it has a genotype.
 
 bcftools has joined genotypes this way since version 1.21, which is why that is the minimum version the preprocessor
 supports. Older versions join genotypes differently. This behavior is not described in the bcftools documentation, so

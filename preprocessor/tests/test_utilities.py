@@ -717,7 +717,7 @@ def test_get_chrx_haploid_samples():
             utils._get_chrx_haploid_samples(bgz_file, len(samples))
 
 
-def test_write_conflicting_genotypes_existing_filter():
+def test_fix_joined_genotypes_existing_filter():
     """
     The PCATxCONFLICT filter is added to the filters a record has, and is not added again to a record that already
     has it (a VCF that has been through the preprocessor before).
@@ -748,7 +748,7 @@ def test_write_conflicting_genotypes_existing_filter():
                 conflicts[('chr2', pos)] = {0: (2, [('T', 2), ('G', 1)])}
         bgz_file = utils.bgzip_vcf(vcf_file)
 
-        fixed = utils._write_conflicting_genotypes(bgz_file, conflicts, Path(td) / 'fixed.vcf')
+        fixed = utils._fix_joined_genotypes(bgz_file, conflicts, {}, Path(td) / 'fixed.vcf')
         lines = [x.split('\t') for x in helpers.read_vcf(fixed, bgzipped=True).split('\n') if x.startswith('chr')]
         assert [x[6] for x in lines] == [expected for _, expected in filters]
         assert [x[9] for x in lines] == ['1/1/2'] * len(filters)

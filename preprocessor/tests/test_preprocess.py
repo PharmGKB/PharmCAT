@@ -306,10 +306,96 @@ def test_split_records_that_cannot_be_combined():
                 result[(fields[0], fields[1], fields[4])] = fields[9:]
                 assert fields[6] == 'PCATxCONFLICT'
         assert result == {
-            ('chr6', '18130687', 'C,G'): ['1/1/2/2', '1/2/2', '1/2', '1/1/2', '2/1', '2/2', '1/2/2', '1/1/2'],
+            ('chr6', '18130687', 'C,G'): ['1/1/2/2', '1/2/2', '1/2', '1/1/2', '2/1', '2|2', '1/2/2', '1/1/2'],
             # always more than two alleles, which is what PharmCAT will not call
             ('chrX', '154532269', 'A,G'): ['1/2/.', '1/1/2/2', '1', '2/1', '0', '2', '0/0', '0/0'],
         }
+
+
+def _preprocess_records(samples: list[str], records: list[list[str]]) -> dict:
+    """
+    Preprocess a VCF with these records (chromosome, position, REF, ALT, then a genotype per sample).
+    Returns the genotypes in the result, by (chromosome, position, ALT).
+    """
+    reference_fasta: Path = helpers.get_reference_fasta(helpers.pharmcat_positions_file)
+    pgx_regions = get_pgx_regions(helpers.pharmcat_positions_file)
+    with tempfile.TemporaryDirectory() as td:
+        tmp_dir = Path(td)
+        tmp_vcf = tmp_dir / 'records.vcf'
+        with open(tmp_vcf, 'w') as f:
+            f.write('##fileformat=VCFv4.2\n')
+            for contig in dict.fromkeys(r[0] for r in records):
+                f.write('##contig=<ID=%s>\n' % contig)
+            f.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
+            f.write('#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t' + '\t'.join(samples) + '\n')
+            for r in records:
+                f.write('\t'.join(r[0:2] + ['.'] + r[2:4] + ['.', 'PASS', '.', 'GT'] + r[4:]) + '\n')
+
+        basename = 'records'
+        preprocess(helpers.pharmcat_positions_file, reference_fasta, pgx_regions, False,
+                   [tmp_vcf], None, basename, tmp_dir, basename)
+
+        result = {}
+        for line in helpers.read_vcf(tmp_dir / (basename + '.preprocessed.vcf.bgz'), bgzipped=True).split('\n'):
+            if line.startswith('chr'):
+                fields = line.split('\t')
+                assert fields[6] == 'PASS'
+                result[(fields[0], fields[1], fields[4])] = fields[9:]
+        return result
+
+
+def test_split_records_keep_phasing():
+    """
+    A multi-allelic position split over two records, with samples that are phased in one record and not in the other.
+    A sample is phased only if it is phased in every record in which it has an ALT allele; if it has none, in every
+    record in which it has a called allele.  The order of the records must not matter.
+    """
+    # genotype for ALT C, genotype for ALT G, expected with ALT C,G
+    cases = [
+        ['0/0', '0|1', '0|2'],
+        ['0|0', '0/1', '0/2'],
+        ['0|1', '0/0', '0|1'],
+        ['0/1', '0|0', '0/1'],
+        ['1|0', '0/1', '1/2'],
+        ['1/0', '0|1', '1/2'],
+        ['0/0', '1|1', '2|2'],
+        ['0|0', '1/1', '2/2'],
+        ['./.', '1|0', '2|0'],
+        ['.|.', '1/0', '2/0'],
+        ['./.', '0|0', '0|0'],
+        ['.|.', '0/0', '0/0'],
+        ['0/0', '0|0', '0/0'],
+        # the missing allele is filled in from the other record
+        ['.|1', '0/0', '0|1'],
+        ['./1', '0|0', '0/1'],
+        # nothing mixed
+        ['1|0', '0|1', '1|2'],
+        ['1/0', '0/1', '1/2'],
+        # nothing called: no way to tell
+        ['.|.', './.', '.|.'],
+    ]
+    samples = ['S%d' % i for i in range(len(cases))]
+    c_record = ['chr6', '18130687', 'T', 'C'] + [c[0] for c in cases]
+    g_record = ['chr6', '18130687', 'T', 'G'] + [c[1] for c in cases]
+
+    assert _preprocess_records(samples, [c_record, g_record]) == {
+        ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
+    }
+    # the records are sorted before they are joined
+    assert _preprocess_records(samples, [g_record, c_record]) == {
+        ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
+    }
+
+
+def test_added_alt_keeps_phasing():
+    """
+    When the ALT alleles of a position that are not in the input are filled in, a phased sample must stay phased even
+    if another sample is not (the ALT that is filled in sorts before the one in the input).
+    """
+    assert _preprocess_records(['PHASED', 'UNPHASED', 'MISSING', 'PHASED_MISSING'],
+                               [['chr19', '38451842', 'C', 'T', '0|1', '0/1', './.', '.|.']]) == {
+        ('chr19', '38451842', 'A,G,T'): ['0|3', '0/3', './.', '.|.']
+    }
 
 
 def test_reference_fill_keeps_chrx_ploidy():

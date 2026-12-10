@@ -895,18 +895,12 @@ def normalize_vcf(reference_genome: Path, vcf_file: Path, output_dir: Path, outp
     return normalized_vcf
 
 
-def _is_phased(gt_field) -> bool | None:
+def _get_phased_samples(fields: list[str]) -> bytes:
     """
-    Determines the phasing status of a position.
-    Returns False if any sample is unphased (contains '/'),
-    True if all samples are phased, None if gt_field is empty.
+    Determines whether each sample's genotype in a record is phased (1) or not (0).
     """
-    if not gt_field:
-        return None
-    for x in gt_field:
-        if '/' in x:
-            return False
-    return True
+    genotypes = fields[9:] if fields[8] == 'GT' else [x.split(':', 1)[0] for x in fields[9:]]
+    return bytes('|' in x for x in genotypes)
 
 
 def _is_homozygous_ref(gt_field) -> bool | None:
@@ -937,21 +931,41 @@ def _is_haploid(gt_field) -> bool:
         return True
 
 
-def _find_conflicting_genotypes(vcf_file: Path, positions: set[tuple[str, str]]) -> dict:
+# how a sample's genotype in a record is phased; these are bit flags so that records can be combined
+_NOT_PHASEABLE = 0  # a single allele
+_PHASED = 1
+_UNPHASED = 2
+_PHASED_MISSING = 4
+_UNPHASED_MISSING = 8
+# maps a combination of the flags above to whether it has both a phased and an unphased genotype
+_IS_MIXED_PHASING = bytes(1 if x & (_PHASED | _PHASED_MISSING) and x & (_UNPHASED | _UNPHASED_MISSING) else 0
+                          for x in range(256))
+
+
+def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]]) -> tuple[dict, dict]:
     """
-    Find the samples whose genotypes cannot be combined when the records for a position are joined: those with more
-    ALT alleles across the records than they have alleles (e.g. "1/1" for one ALT and "0/1" for another).
+    Check the samples at positions with more than one record for what goes wrong when "bcftools norm -m+" joins the
+    records.
+
+    Conflicts: a sample with more ALT alleles across the records than it has alleles (e.g. "1/1" for one ALT and "0/1"
+    for another).  bcftools drops the ALT alleles there is no room for.
+
+    Phasing: a sample that is phased in one record and unphased in another.  bcftools goes by the first record.
+    Instead, the sample is only phased if it is phased in every record in which it has an ALT allele (or, if it has
+    none, in every record in which it has a called allele).
 
     :param vcf_file: the (uncompressed) VCF file with a record per ALT allele
     :param positions: the (chromosome, position) of the positions to check
-    :return: conflicts[(chromosome, position)][sample index] = (number of alleles, [(ALT, number of copies), ...])
+    :return: conflicts[(chromosome, position)][sample index] = (number of alleles, [(ALT, number of copies), ...]) and
+        phasing[(chromosome, position)][sample index] = whether the sample is phased
     """
     samples: list[str] = []
-    # records[(chromosome, position)] = [(ALT, number of copies each sample has), ...]
-    records: dict[tuple[str, str], list[tuple[str, bytes]]] = {}
+    # records[(chromosome, position)] = [(ALT, number of copies each sample has, how each sample is phased), ...]
+    records: dict[tuple[str, str], list[tuple[str, bytes, bytes]]] = {}
     num_alleles: dict[tuple[str, str], bytes] = {}
-    # (number of ALT alleles, number of alleles) of a sample's genotype; there are only a few different genotypes
-    gt_counts: dict[str, tuple[int, int]] = {}
+    # (number of ALT alleles, number of alleles, how it is phased) of a sample's genotype; there are only a few
+    # different genotypes
+    gt_info: dict[str, tuple[int, int, int]] = {}
     with open(vcf_file) as in_f:
         for line in in_f:
             if line[0] == '#':
@@ -964,23 +978,31 @@ def _find_conflicting_genotypes(vcf_file: Path, positions: set[tuple[str, str]])
             fields = line.rstrip('\n').split('\t')
             pos_records = records.setdefault(chr_pos, [])
             # the same ALT again is a duplicate record, which is not something to combine
-            if any(alt == fields[4] for alt, _ in pos_records):
+            if any(r[0] == fields[4] for r in pos_records):
                 continue
             genotypes = fields[9:] if fields[8] == 'GT' else [x.split(':', 1)[0] for x in fields[9:]]
             for x in set(genotypes):
-                if x not in gt_counts:
+                if x not in gt_info:
                     gt = re.split('[/|]', x)
-                    gt_counts[x] = (sum(a not in ('0', '.') for a in gt), len(gt))
-            pos_records.append((fields[4], bytes(gt_counts[x][0] for x in genotypes)))
+                    if len(gt) == 1:
+                        phase = _NOT_PHASEABLE
+                    elif all(a == '.' for a in gt):
+                        phase = _UNPHASED_MISSING if '/' in x else _PHASED_MISSING
+                    else:
+                        phase = _UNPHASED if '/' in x else _PHASED
+                    gt_info[x] = (sum(a not in ('0', '.') for a in gt), len(gt), phase)
+            pos_records.append((fields[4], bytes(gt_info[x][0] for x in genotypes),
+                                bytes(gt_info[x][2] for x in genotypes)))
             if chr_pos not in num_alleles:
-                num_alleles[chr_pos] = bytes(gt_counts[x][1] for x in genotypes)
+                num_alleles[chr_pos] = bytes(gt_info[x][1] for x in genotypes)
 
     conflicts = {}
+    phasing = {}
     for chr_pos, pos_records in records.items():
         if len(pos_records) < 2:
             continue
-        totals = map(sum, zip(*[copies for _, copies in pos_records]))
-        pos_conflicts = {i: (n, [(alt, copies[i]) for alt, copies in pos_records if copies[i]])
+        totals = map(sum, zip(*[r[1] for r in pos_records]))
+        pos_conflicts = {i: (n, [(alt, copies[i]) for alt, copies, _ in pos_records if copies[i]])
                          for i, (total, n) in enumerate(zip(totals, num_alleles[chr_pos])) if total > n}
         if pos_conflicts:
             conflicts[chr_pos] = pos_conflicts
@@ -991,43 +1013,71 @@ def _find_conflicting_genotypes(vcf_file: Path, positions: set[tuple[str, str]])
                   % (chr_pos[0], chr_pos[1], len(conflict_samples), '' if len(conflict_samples) == 1 else 's',
                      ', '.join(conflict_samples[0:5]), ', ...' if len(conflict_samples) > 5 else '') +
                   Style.RESET_ALL)
-    return conflicts
+
+        # combine how each sample is phased in each record, to find the samples that are both phased and unphased
+        combined = 0
+        for r in pos_records:
+            combined |= int.from_bytes(r[2], 'big')
+        mixed = combined.to_bytes(len(pos_records[0][2]), 'big').translate(_IS_MIXED_PHASING)
+        if 1 in mixed:
+            pos_phasing = {}
+            for i in (i for i, x in enumerate(mixed) if x and i not in pos_conflicts):
+                has_say = [p[i] for _, copies, p in pos_records if copies[i] and p[i] in (_PHASED, _UNPHASED)] or \
+                          [p[i] for _, _, p in pos_records if p[i] in (_PHASED, _UNPHASED)]
+                if has_say:
+                    pos_phasing[i] = all(x == _PHASED for x in has_say)
+            if pos_phasing:
+                phasing[chr_pos] = pos_phasing
+    return conflicts, phasing
 
 
-def _write_conflicting_genotypes(vcf_file: Path, conflicts: dict, output_file: Path) -> Path:
+def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, output_file: Path) -> Path:
     """
-    Replace the genotypes of samples that could not be combined (see _find_conflicting_genotypes) with every ALT allele
-    in the input (e.g. "1/1/2"), because the joined genotype has dropped some of them.
-    PharmCAT does not call a gene that has a genotype with more than two alleles, so the genotype is filled up to that
-    with missing alleles if need be (e.g. "1/2/." for a haploid sample).
+    Fix the genotypes that "bcftools norm -m+" does not join as needed (see _check_split_records).
+
+    Conflicts: the genotype is replaced with every ALT allele in the input (e.g. "1/1/2"), because the joined genotype
+    has dropped some of them.  PharmCAT does not call a gene that has a genotype with more than two alleles, so the
+    genotype is filled up to that with missing alleles if need be (e.g. "1/2/." for a haploid sample).
+
+    Phasing: the genotype is made phased or unphased.
 
     :param vcf_file: the bgzipped VCF file with joined records
-    :param conflicts: the result of _find_conflicting_genotypes
+    :param conflicts: conflicts from _check_split_records
+    :param phasing: phasing from _check_split_records
     :param output_file: the (uncompressed) VCF file to write to
     :return: the bgzipped output file
     """
     with gzip.open(vcf_file, mode='rt', encoding='utf-8') as in_f, open(output_file, 'w') as out_f:
         for line in in_f:
             if line[0] != '#':
-                pos_conflicts = conflicts.get(tuple(line.split('\t', 2)[0:2]))
-                if pos_conflicts:
+                chr_pos = tuple(line.split('\t', 2)[0:2])
+                pos_conflicts = conflicts.get(chr_pos)
+                pos_phasing = phasing.get(chr_pos)
+                if pos_conflicts or pos_phasing:
                     fields = line.rstrip('\n').split('\t')
-                    alts = fields[4].split(',')
-                    # tells PharmCAT where the genotypes with more than two alleles come from
-                    if fields[6] in ('.', 'PASS'):
-                        fields[6] = 'PCATxCONFLICT'
-                    elif 'PCATxCONFLICT' not in fields[6].split(';'):
-                        fields[6] += ';PCATxCONFLICT'
-                    for i, (num_alleles, alt_copies) in pos_conflicts.items():
-                        # SNPs and INDELs are not joined, so a record may only have some of the ALT alleles
-                        alleles = [str(alts.index(alt) + 1) for alt, copies in alt_copies if alt in alts
-                                   for _ in range(copies)]
-                        if alleles:
-                            # PharmCAT only refuses a genotype with more than two alleles
-                            alleles += ['.'] * (max(num_alleles, 2) + 1 - len(alleles))
+                    if pos_phasing:
+                        for i, is_phased in pos_phasing.items():
                             sample_fields = fields[9 + i].split(':')
-                            sample_fields[0] = '/'.join(alleles)
+                            sample_fields[0] = sample_fields[0].replace('/', '|') if is_phased \
+                                else sample_fields[0].replace('|', '/')
                             fields[9 + i] = ':'.join(sample_fields)
+                    if pos_conflicts:
+                        alts = fields[4].split(',')
+                        # tells PharmCAT where the genotypes with more than two alleles come from
+                        if fields[6] in ('.', 'PASS'):
+                            fields[6] = 'PCATxCONFLICT'
+                        elif 'PCATxCONFLICT' not in fields[6].split(';'):
+                            fields[6] += ';PCATxCONFLICT'
+                        for i, (num_alleles, alt_copies) in pos_conflicts.items():
+                            # SNPs and INDELs are not joined, so a record may only have some of the ALT alleles
+                            alleles = [str(alts.index(alt) + 1) for alt, copies in alt_copies if alt in alts
+                                       for _ in range(copies)]
+                            if alleles:
+                                # PharmCAT only refuses a genotype with more than two alleles
+                                alleles += ['.'] * (max(num_alleles, 2) + 1 - len(alleles))
+                                sample_fields = fields[9 + i].split(':')
+                                sample_fields[0] = '/'.join(alleles)
+                                fields[9 + i] = ':'.join(sample_fields)
                     line = '\t'.join(fields) + '\n'
             out_f.write(line)
     return bgzip_vcf(output_file)
@@ -1144,7 +1194,7 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
 
         # record PGx positions in the input VCF
         input_pos = []  # positions present in the input VCF
-        input_pos_phased = {}  # phasing status of positions
+        input_pos_phased = {}  # whether each sample's genotype is phased (1) or not (0)
         # whether each sample's genotype is haploid (1) or not (0), for positions on chrX
         input_pos_chrx_haploid = {}
         # positions with more than one record in the input VCF
@@ -1253,9 +1303,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                 # use this to fill up multi-allelic ALT later
                                 if input_chr_pos not in input_pos:
                                     input_pos.append(input_chr_pos)
-                                    # determine the phasing status of a position
-                                    # the (position is unphased if any sample is unphased)
-                                    input_pos_phased[input_chr_pos] = _is_phased(fields[9:])
+                                    # only needed if the position will be completed with its other ALT alleles
+                                    if len(ref_pos_static[input_chr_pos]) > 1:
+                                        input_pos_phased[input_chr_pos] = _get_phased_samples(fields)
                                     if input_chr_pos[0] == 'chrX':
                                         input_pos_chrx_haploid[input_chr_pos] = bytes(_is_haploid(x)
                                                                                        for x in fields[9:])
@@ -1304,7 +1354,7 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                 # use this to fill up multi-allelic ALT later
                                 if input_chr_pos not in input_pos:
                                     input_pos.append(input_chr_pos)
-                                    input_pos_phased[input_chr_pos] = _is_phased(fields[9:])
+                                    input_pos_phased[input_chr_pos] = _get_phased_samples(fields)
                                     if input_chr_pos[0] == 'chrX':
                                         input_pos_chrx_haploid[input_chr_pos] = bytes(_is_haploid(x)
                                                                                        for x in fields[9:])
@@ -1364,11 +1414,13 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                         # from the input is kept as is.  A reference genotype here would turn a missing call in the
                         # input into a reference call (#240).
                         # This depends on how bcftools >= 1.21 joins genotypes (see test_bcftools_norm_join_missing).
-                        # On chrX the filler has the same ploidy as the genotype in the input, for the same reason.
-                        filler = [g.replace('0', '.') for g in
-                                  _fill_reference(n_sample, key_chr_pos[0],
-                                                  input_pos_chrx_haploid.get(key_chr_pos),
-                                                  input_pos_phased[key_chr_pos])]
+                        # The filler has the same ploidy (on chrX) and phasing as each sample's genotype in the
+                        # input, because bcftools goes by the first of the records it joins for those.
+                        is_haploid = input_pos_chrx_haploid.get(key_chr_pos)
+                        is_phased = input_pos_phased.get(key_chr_pos)
+                        filler = ['.' if is_haploid and is_haploid[i]
+                                  else '.|.' if is_phased and is_phased[i]
+                                  else './.' for i in range(n_sample)]
                         line = '\t'.join(val + filler)
                         out_f.write(line + '\n')
                     # add absent positions back in as homozygous reference
@@ -1380,8 +1432,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                     else:
                         continue
 
-        # look for samples whose genotypes cannot be combined when the records for a position are joined
-        conflicting_genotypes = _find_conflicting_genotypes(updated_pgx_pos_vcf, split_pos) if split_pos else {}
+        # look for samples whose genotypes will not be joined as needed when the records for a position are joined
+        conflicting_genotypes, mixed_phasing = _check_split_records(updated_pgx_pos_vcf, split_pos) \
+            if split_pos else ({}, {})
 
         # sort vcf
         if verbose:
@@ -1397,9 +1450,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         normed_bgz: Path = tmp_dir / (output_basename + '.normed.vcf.bgz')
         run([common.BCFTOOLS_PATH, 'norm', '--no-version', '-m+', '-c', 'ws', '-f', str(reference_fasta), '-Oz',
              '-o', str(normed_bgz), str(sorted_bgz)])
-        if conflicting_genotypes:
-            normed_bgz = _write_conflicting_genotypes(normed_bgz, conflicting_genotypes,
-                                                      tmp_dir / (output_basename + '.conflicts.vcf'))
+        if conflicting_genotypes or mixed_phasing:
+            normed_bgz = _fix_joined_genotypes(normed_bgz, conflicting_genotypes, mixed_phasing,
+                                               tmp_dir / (output_basename + '.fixed.vcf'))
 
         filtered_bgz: Path = output_dir / (output_basename + '.multiallelic.vcf.bgz')
 
