@@ -582,6 +582,23 @@ def test_repeated_records():
         ('chr6', '18130687', 'C,G'): ['2/1', '0/1', '1/1/.']
     }
 
+    # an INDEL, where combining the records changes REF and ALT
+    assert _preprocess_records(['S1'], [['chr2', '233760233', 'C', 'CAT', '0/1'],
+                                        ['chr2', '233760233', 'C', 'CAT', '1/1']],
+                               'PCATxCONFLICT;PCATxDUPLICATE') == {
+        ('chr2', '233760233', 'CATAT,CATATAT,C'): ['1/1/.']
+    }
+
+
+def test_split_records_conflict_indel():
+    """
+    A sample with more ALT alleles than alleles keeps all of them when the records are INDELs with a different REF.
+    """
+    assert _preprocess_records(['S1'], [['chr2', '233760233', 'C', 'CAT', '1/1'],
+                                        ['chr2', '233760233', 'CAT', 'C', '0/1']], 'PCATxCONFLICT') == {
+        ('chr2', '233760233', 'CATAT,CATATAT,C'): ['1/1/3']
+    }
+
 
 def test_reference_fill_keeps_chrx_ploidy():
     """

@@ -974,7 +974,7 @@ def _merge_repeated_records(vcf_file: Path, repeats: dict) -> dict:
 
     :param vcf_file: the (uncompressed) VCF file, which is updated
     :param repeats: repeats[(chromosome, position, REF, ALT)] = [genotypes of each repeat, ...]
-    :return: differing[(chromosome, position)][sample index][ALT] = the most copies of ALT in any of the records
+    :return: differing[(chromosome, position)][sample index][(REF, ALT)] = the most copies of ALT in any of the records
     """
     differing = {}
     merged_file = vcf_file.with_name(vcf_file.name + '.merged')
@@ -1001,7 +1001,7 @@ def _merge_repeated_records(vcf_file: Path, repeats: dict) -> dict:
                             elif sorted(gt) != sorted(repeat_gt) or ('|' in sample_fields[0] and '|' in repeat):
                                 samples.add(i)
                                 alt_copies = differing.setdefault(key[0:2], {}).setdefault(i, {})
-                                alt_copies[key[3]] = max(alt_copies.get(key[3], 0),
+                                alt_copies[key[2:4]] = max(alt_copies.get(key[2:4], 0),
                                                          sum(a not in ('0', '.') for a in gt),
                                                          sum(a not in ('0', '.') for a in repeat_gt))
                     print(Fore.RED +
@@ -1053,12 +1053,12 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]], differ
     :param vcf_file: the (uncompressed) VCF file with a record per ALT allele
     :param positions: the (chromosome, position) of the positions to check
     :param differing: differing from _merge_repeated_records
-    :return: conflicts[(chromosome, position)][sample index] = (number of alleles, [(ALT, number of copies), ...]),
+    :return: conflicts[(chromosome, position)][sample index] = (number of alleles, [((REF, ALT), number of copies), ...]),
         phasing[(chromosome, position)][sample index] = whether the sample is phased and
         ploidy[(chromosome, position)][sample index] = number of alleles
     """
     samples: list[str] = []
-    # records[(chromosome, position)] = [(ALT, number of copies each sample has, how each sample is phased,
+    # records[(chromosome, position)] = [((REF, ALT), number of copies each sample has, how each sample is phased,
     # number of alleles each sample has, the same but 0 if the genotype is missing), ...]
     records: dict[tuple[str, str], list[tuple[str, bytes, bytes, bytes, bytes]]] = {}
     # (number of ALT alleles, number of alleles, how it is phased, whether it is missing) of a sample's genotype;
@@ -1075,8 +1075,8 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]], differ
                 continue
             fields = line.rstrip('\n').split('\t')
             pos_records = records.setdefault(chr_pos, [])
-            # the same ALT again is a duplicate record, which is not something to combine
-            if any(r[0] == fields[4] for r in pos_records):
+            # the same REF and ALT again is a duplicate record, which is not something to combine
+            if any(r[0] == (fields[3], fields[4]) for r in pos_records):
                 continue
             genotypes = fields[9:] if fields[8] == 'GT' else [x.split(':', 1)[0] for x in fields[9:]]
             for x in set(genotypes):
@@ -1089,7 +1089,7 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]], differ
                     else:
                         phase = _UNPHASED if '/' in x else _PHASED
                     gt_info[x] = (sum(a not in ('0', '.') for a in gt), len(gt), phase, all(a == '.' for a in gt))
-            pos_records.append((fields[4], bytes(gt_info[x][0] for x in genotypes),
+            pos_records.append(((fields[3], fields[4]), bytes(gt_info[x][0] for x in genotypes),
                                 bytes(gt_info[x][2] for x in genotypes),
                                 bytes(gt_info[x][1] for x in genotypes),
                                 bytes(0 if gt_info[x][3] else gt_info[x][1] for x in genotypes)))
@@ -1214,8 +1214,11 @@ def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy
                         elif 'PCATxCONFLICT' not in fields[6].split(';'):
                             fields[6] += ';PCATxCONFLICT'
                         for i, (num_alleles, alt_copies) in pos_conflicts.items():
-                            # SNPs and INDELs are not joined, so a record may only have some of the ALT alleles
-                            alleles = [str(alts.index(alt) + 1) for alt, copies in alt_copies if alt in alts
+                            # SNPs and INDELs are not joined, so a record may only have some of the ALT alleles;
+                            # the joined record has the longest REF, and what it adds to a REF is added to its ALT
+                            joined_alts = [(alt + fields[3][len(ref):], copies) for (ref, alt), copies in alt_copies
+                                           if fields[3].startswith(ref)]
+                            alleles = [str(alts.index(alt) + 1) for alt, copies in joined_alts if alt in alts
                                        for _ in range(copies)] if alt_copies else ['0']
                             if alleles:
                                 # PharmCAT only refuses a genotype with more than two alleles
