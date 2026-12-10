@@ -96,10 +96,10 @@ public class ReportContext {
             .filter((gr) -> gr != null && !gr.isOutsideCall() && gr.isMissingVariants() && !gr.isNoData())
             .forEach((gr) -> drugReport.addMessage(new MessageAnnotation(MessageAnnotation.TYPE_NOTE,
                 "missing-variants",
-                "Some position data used to define " + gr.getGeneDisplay() +
-                    " alleles is missing which may change the matched genotype. See <a href=\"#" +
+                "Some position data used to define " + gr.getGeneDisplay() + " alleles is missing" +
+                    (gr.isCalled() ? " which may change the matched genotype" : "") + ". See <a href=\"#" +
                     gr.getGeneDisplay() + "\">" + gr.getGeneDisplay() +
-                    "</a> in Section III for for more information.")));
+                    "</a> in Section III for more information.")));
       }
     }
   }

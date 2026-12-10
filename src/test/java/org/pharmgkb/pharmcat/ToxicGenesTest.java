@@ -16,6 +16,7 @@ import org.junit.jupiter.api.TestInfo;
 import org.pharmgkb.pharmcat.haplotype.NamedAlleleMatcher;
 import org.pharmgkb.pharmcat.reporter.TextConstants;
 import org.pharmgkb.pharmcat.reporter.format.html.ReportHelpers;
+import org.pharmgkb.pharmcat.reporter.model.MessageAnnotation;
 import org.pharmgkb.pharmcat.reporter.model.PrescribingGuidanceSource;
 import org.pharmgkb.pharmcat.reporter.model.VariantReport;
 import org.pharmgkb.pharmcat.reporter.model.result.DrugReport;
@@ -153,6 +154,16 @@ class ToxicGenesTest {
       assertNotNull(row, "GT=" + gt);
       assertEquals(expectedCalls.get(gt) + " Partially missing", row.child(2).text(), "GT=" + gt);
       assertEquals(1, row.parents().select("section.gene div.alert-danger.partial-genotype").size(), "GT=" + gt);
+      // the note on its drugs does not talk about a genotype that was not matched
+      DrugReport drugReport = testWrapper.getContext().getDrugReport(PrescribingGuidanceSource.CPIC_GUIDELINE,
+          "azathioprine");
+      assertNotNull(drugReport, "GT=" + gt);
+      assertEquals(List.of("Some position data used to define TPMT alleles is missing. See <a href=\"#TPMT\">TPMT</a> " +
+              "in Section III for more information."),
+          drugReport.getMessages().stream()
+              .filter(m -> m.getName().equals("missing-variants"))
+              .map(MessageAnnotation::getMessage)
+              .toList(), "GT=" + gt);
     }
   }
 
