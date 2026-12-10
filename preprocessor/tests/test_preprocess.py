@@ -268,6 +268,73 @@ def test_240_split():
     _test_240('240.split.vcf', '240.split.preprocessed.vcf')
 
 
+def test_reference_fill_keeps_chrx_ploidy():
+    """
+    A sample whose chrX genotypes are all haploid must stay haploid when absent and unspecified positions are filled in
+    with reference, even if its missing genotypes are written as "./." or the last chrX record is diploid for another
+    sample.  A sample whose chrX genotypes are all diploid must stay diploid.  A sample whose chrX genotypes are all
+    missing and written as "." is haploid.
+    """
+    reference_fasta: Path = helpers.get_reference_fasta(helpers.pharmcat_positions_file)
+    pgx_regions = get_pgx_regions(helpers.pharmcat_positions_file)
+    lines = helpers.read_vcf(helpers.pharmcat_positions_file, bgzipped=True, skip_comments=False).split('\n')
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp_dir = Path(td)
+        tmp_vcf = tmp_dir / 'chrx.vcf'
+        chrx_idx = 0
+        with open(tmp_vcf, 'w') as f:
+            for line in lines:
+                if line.startswith('##'):
+                    f.write(line + '\n')
+                elif line.startswith('#CHROM'):
+                    f.write('\t'.join(line.split('\t')[0:9] + ['MALE', 'FEMALE', 'NO_CALLS']) + '\n')
+                elif line.startswith('chrX\t'):
+                    chrx_idx += 1
+                    if chrx_idx in [3, 4]:
+                        # absent positions
+                        continue
+                    elif chrx_idx in [1, 10]:
+                        # unspecified in every sample
+                        gts = ['./.', './.', '.']
+                    elif chrx_idx == 20:
+                        gts = ['1', '0/1', '.']
+                    else:
+                        gts = ['0', '0/0', '.']
+                    f.write('\t'.join(line.split('\t')[0:9] + gts) + '\n')
+            assert chrx_idx > 20
+        # end on a record where the haploid sample is missing with a diploid-looking genotype
+        with open(tmp_vcf) as f:
+            content = f.read().rstrip('\n').split('\n')
+        last = content[-1].split('\t')
+        assert last[0] == 'chrX'
+        content[-1] = '\t'.join(last[0:9] + ['./.', '0/0', '.'])
+        with open(tmp_vcf, 'w') as f:
+            f.write('\n'.join(content) + '\n')
+
+        basename = 'chrx'
+        preprocess(helpers.pharmcat_positions_file, reference_fasta, pgx_regions, False,
+                   [tmp_vcf], None, basename, tmp_dir, basename, absent_to_ref=True, unspecified_to_ref=True)
+
+        male_gts = set()
+        female_gts = set()
+        no_calls_gts = set()
+        n_chrx = 0
+        result = helpers.read_vcf(tmp_dir / (basename + '.preprocessed.vcf.bgz'), bgzipped=True)
+        for line in result.split('\n'):
+            if line.startswith('chrX\t'):
+                fields = line.split('\t')
+                n_chrx += 1
+                male_gts.add(fields[9])
+                female_gts.add(fields[10])
+                no_calls_gts.add(fields[11])
+        assert n_chrx == chrx_idx
+        # "./." is from the last record: a genotype is only filled in when it is unspecified in every sample
+        assert male_gts == {'0', '1', './.'}
+        assert female_gts == {'0/0', '0|0', '0/1'}
+        assert no_calls_gts == {'0', '.'}
+
+
 def test_preprocess_structural_variations():
     """
     The name of this test is not quite accurate.

@@ -106,6 +106,9 @@ chr1_set2.vcf
 : This option will add PGx positions that are absent from the input VCF into the output as homozygous reference (`0/0`).
 : This should only be used if you are sure your data is reference at the absent positions instead of being 
   unreadable/uncallable at the those positions.
+: On chrX, a sample is given `0` instead of `0/0` if every chrX genotype it has is haploid (e.g. `0` or `1`).  Missing
+  genotypes are ignored when deciding this, unless a sample has nothing else on chrX: it is then given `0` if they are
+  all written as `.`.  A sample with no chrX genotypes is given `0/0`.
 
 --unspecified-to-ref
 : Assume unspecified genotypes (`./.`) as `0/0` when every sample is `./.`. DANGEROUS!
@@ -115,6 +118,9 @@ chr1_set2.vcf
   As such, this check really only makes sense when working with multi-sample VCF files.
 : This option will not convert `./.` to `0/0` when there is a specified genotype at a PGx position as these `./.`
   calls are likely left unspecified for good reasons.
+: On chrX, a sample is given `0` instead of `0/0` if every chrX genotype it has is haploid (e.g. `0` or `1`).  Missing
+  genotypes are ignored when deciding this, unless a sample has nothing else on chrX: it is then given `0` if they are
+  all written as `.`.  A sample with no chrX genotypes is given `0/0`.
 
 -c <span class="altArg"><br />or --concurrent-mode</span>
 : Enable concurrent mode. This defaults to using one less than the number of CPU cores available.

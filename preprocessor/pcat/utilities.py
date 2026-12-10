@@ -937,6 +937,45 @@ def _is_haploid(gt_field) -> bool:
         return True
 
 
+def _get_chrx_haploid_samples(vcf_file: Path, n_sample: int) -> list[bool]:
+    """
+    Determine which samples have a single copy of chrX.
+
+    A sample is haploid if every chrX genotype it has is haploid (e.g. "0" or "1").  Missing genotypes (e.g. "." or
+    "./.") are ignored, and a sample with a mix of haploid and diploid genotypes is treated as diploid.  This is the
+    same rule the Named Allele Matcher uses to decide if a sample is haploid on chrX.
+
+    A sample with nothing but missing genotypes on chrX is haploid if every one of them is written as haploid (".").
+    A sample with no chrX genotypes at all is treated as diploid.
+
+    :param vcf_file: the indexed VCF file to read chrX genotypes from
+    :param n_sample: the number of samples in the VCF file
+    :return: a list of whether each sample is haploid on chrX
+    """
+    has_haploid: list[bool] = [False] * n_sample
+    has_diploid: list[bool] = [False] * n_sample
+    has_missing_haploid: list[bool] = [False] * n_sample
+    has_missing_diploid: list[bool] = [False] * n_sample
+    with tempfile.TemporaryDirectory() as td:
+        # written to a file and read line by line to keep memory use down with large numbers of samples
+        gt_file: Path = Path(td) / 'chrX_genotypes.tsv'
+        run([common.BCFTOOLS_PATH, 'query', '-r', 'chrX', '-f', '[%GT\t]\n', '-o', str(gt_file), str(vcf_file)])
+        with open(gt_file) as in_f:
+            for line in in_f:
+                for i, gt in enumerate(line.rstrip('\t\n').split('\t')):
+                    if '/' in gt or '|' in gt:
+                        if gt.strip('./|'):
+                            has_diploid[i] = True
+                        else:
+                            has_missing_diploid[i] = True
+                    elif gt != '.':
+                        has_haploid[i] = True
+                    else:
+                        has_missing_haploid[i] = True
+    return [(has_haploid[i] and not has_diploid[i]) if (has_haploid[i] or has_diploid[i])
+            else (has_missing_haploid[i] and not has_missing_diploid[i]) for i in range(n_sample)]
+
+
 def _fill_reference(n: int, chromosome: str,
                     sample_haploidy: list[bool] = None, is_phased: bool = True) -> list[str]:
     # check whether haploid counts are present for chromosome X
@@ -1010,6 +1049,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         # record PGx positions in the input VCF
         input_pos = []  # positions present in the input VCF
         input_pos_phased = {}  # phasing status of positions
+        # whether each sample's genotype is haploid (1) or not (0), for positions on chrX
+        input_pos_chrx_haploid = {}
         # this dictionary saves genetic variants concurrent at PGx positions
         dict_non_pgx_records = {}
         if verbose:
@@ -1044,16 +1085,13 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                         fields: list[str] = line.split('\t')
                         n_sample = len(fields) - 9
                         # set up a list to denote the number chrX in samples
-                        sample_is_chrx_haploid: list[bool] = [False] * n_sample
+                        sample_is_chrx_haploid: list[bool] = _get_chrx_haploid_samples(selected_positions_only_bgz,
+                                                                                       n_sample)
                     # scan the genotype data
                     else:
                         line = line.rstrip('\n')
                         fields = line.split('\t')
                         input_chr_pos = (fields[0], fields[1])
-
-                        # check the number of chrX in samples
-                        if input_chr_pos[0] == 'chrX':
-                            sample_is_chrx_haploid = [_is_haploid(x) for x in fields[9:]]
 
                         # match chromosome positions
                         if input_chr_pos in ref_pos_static:
@@ -1118,6 +1156,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                     # determine the phasing status of a position
                                     # the (position is unphased if any sample is unphased)
                                     input_pos_phased[input_chr_pos] = _is_phased(fields[9:])
+                                    if input_chr_pos[0] == 'chrX':
+                                        input_pos_chrx_haploid[input_chr_pos] = bytes(_is_haploid(x)
+                                                                                       for x in fields[9:])
 
                                 # update id
                                 fields[2] = updated_id
@@ -1162,6 +1203,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                 if input_chr_pos not in input_pos:
                                     input_pos.append(input_chr_pos)
                                     input_pos_phased[input_chr_pos] = _is_phased(fields[9:])
+                                    if input_chr_pos[0] == 'chrX':
+                                        input_pos_chrx_haploid[input_chr_pos] = bytes(_is_haploid(x)
+                                                                                       for x in fields[9:])
                                 # update info
                                 fields[7] = updated_info
                                 # write to output
@@ -1216,9 +1260,11 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                         # from the input is kept as is.  A reference genotype here would turn a missing call in the
                         # input into a reference call (#240).
                         # This depends on how bcftools >= 1.21 joins genotypes (see test_bcftools_norm_join_missing).
+                        # On chrX the filler has the same ploidy as the genotype in the input, for the same reason.
                         filler = [g.replace('0', '.') for g in
                                   _fill_reference(n_sample, key_chr_pos[0],
-                                                  sample_is_chrx_haploid, input_pos_phased[key_chr_pos])]
+                                                  input_pos_chrx_haploid.get(key_chr_pos),
+                                                  input_pos_phased[key_chr_pos])]
                         line = '\t'.join(val + filler)
                         out_f.write(line + '\n')
                     # add absent positions back in as homozygous reference

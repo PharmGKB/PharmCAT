@@ -688,6 +688,35 @@ def test_fill_reference():
     assert ['0', '0/0'] == utils._fill_reference(2, 'chrX', [True, False], is_phased=False)
 
 
+def test_get_chrx_haploid_samples():
+    samples = ['HAPLOID', 'DIPLOID', 'MIXED', 'HAPLOID_MISSING', 'NO_CALLS', 'PARTIAL', 'AUTOSOME_HAPLOID',
+               'NO_CALLS_HAPLOID', 'NO_CALLS_DIPLOID']
+    records = [
+        # only chrX counts
+        ['chr1', '100', '0/0', '0/0', '0/0', '0/0', './.', '0/0', '0', '0/0', '0'],
+        ['chrX', '100', '0', '0/0', '0', '0', './.', './1', '0/0', '.', './.'],
+        # missing genotypes are ignored, however they are written
+        ['chrX', '200', '1', '0|1', '0/1', './.', '.', '0/0', '0/0', '.', '.|.'],
+        ['chrX', '300', '0', '1/1', '0', '.', '.|.', '0/0', '0/0', '.', './.'],
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        vcf_file = Path(td) / 'chrx.vcf'
+        with open(vcf_file, 'w') as f:
+            f.write('##fileformat=VCFv4.2\n')
+            f.write('##contig=<ID=chr1>\n##contig=<ID=chrX>\n')
+            f.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
+            f.write('#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t' + '\t'.join(samples) + '\n')
+            for r in records:
+                f.write('\t'.join(r[0:2] + ['.', 'C', 'T', '.', 'PASS', '.', 'GT'] + r[2:]) + '\n')
+
+        bgz_file = utils.bgzip_vcf(vcf_file)
+        utils.index_vcf(bgz_file)
+
+        # with nothing but missing genotypes, a sample is only haploid if they are all written as haploid
+        assert [True, False, False, True, False, False, False, True, False] == \
+            utils._get_chrx_haploid_samples(bgz_file, len(samples))
+
+
 def test_bcftools_norm_join_missing():
     """
     Pins how "bcftools norm -m+" joins genotypes when records for one position are combined, which
