@@ -1174,7 +1174,7 @@ def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy
 
     A record for a position that has a record that is given more than once gets the PCATxDUPLICATE filter.
 
-    :param vcf_file: the bgzipped VCF file with joined records
+    :param vcf_file: the VCF file with joined records, bgzipped or not
     :param conflicts: conflicts from _check_split_records
     :param phasing: phasing from _check_split_records
     :param ploidy: ploidy from _check_split_records
@@ -1182,7 +1182,8 @@ def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy
     :param output_file: the (uncompressed) VCF file to write to
     :return: the bgzipped output file
     """
-    with gzip.open(vcf_file, mode='rt', encoding='utf-8') as in_f, open(output_file, 'w') as out_f:
+    with (gzip.open(vcf_file, mode='rt', encoding='utf-8') if is_gz_file(vcf_file) else open(vcf_file)) as in_f, \
+            open(output_file, 'w') as out_f:
         for line in in_f:
             if line[0] != '#':
                 chr_pos = tuple(line.split('\t', 2)[0:2])
@@ -1610,10 +1611,12 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         if verbose:
             print('  * Enforcing multi-allelic variant representation...')
         # must be in VCF format
-        normed_bgz: Path = tmp_dir / (output_basename + '.normed.vcf.bgz')
-        run([common.BCFTOOLS_PATH, 'norm', '--no-version', '-m+', '-c', 'ws', '-f', str(reference_fasta), '-Oz',
-             '-o', str(normed_bgz), str(sorted_bgz)])
-        if conflicting_genotypes or mixed_phasing or uneven_ploidy or repeated_pos:
+        fix_genotypes = bool(conflicting_genotypes or mixed_phasing or uneven_ploidy or repeated_pos)
+        # not compressed if the genotypes are to be fixed, so that the file is only compressed once
+        normed_bgz: Path = tmp_dir / (output_basename + ('.normed.vcf' if fix_genotypes else '.normed.vcf.bgz'))
+        run([common.BCFTOOLS_PATH, 'norm', '--no-version', '-m+', '-c', 'ws', '-f', str(reference_fasta),
+             '-Ov' if fix_genotypes else '-Oz', '-o', str(normed_bgz), str(sorted_bgz)])
+        if fix_genotypes:
             normed_bgz = _fix_joined_genotypes(normed_bgz, conflicting_genotypes, mixed_phasing, uneven_ploidy,
                                                repeated_pos, tmp_dir / (output_basename + '.fixed.vcf'))
 
