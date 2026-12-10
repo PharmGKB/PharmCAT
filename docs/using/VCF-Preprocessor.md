@@ -305,9 +305,9 @@ chr13   48037825        rs777311140     C       CGCGG   .       PASS    PX=NUDT1
 chr19   38499644        rs121918596     TGGA    T       .       PASS    PX=RYR1       GT      0/1
 ```
 
-## Explanation of INFO
+## Explanation of FILTER
 
-The PharmCAT VCF Preprocessor updates the INFO on genetic variants that warrant further inspection. Please check positions with these INFO flags:
+The PharmCAT VCF Preprocessor updates the FILTER on genetic variants that warrant further inspection. Please check positions with these filters:
 1. `PCATxREF`
    1. The reference allele at this position does not match the PharmCAT reference allele at this PGx allele defining positions, which is based on the RefSeq reference human genome sequence on GRCh38. This cannot be fixed by normalizing and flipping the REF and ALT alleles in the PharmCAT VCF Preprocessor.
 2. `PCATxALT`
