@@ -226,6 +226,18 @@ public class MatchData {
         .anyMatch(sa -> sa.getVcfCall().contains("."));
   }
 
+  /**
+   * Checks if the sample has both haploid (e.g. {@code 0}) and diploid (e.g. {@code 0/0}) genotypes on chrX.
+   * If so, there is no way to tell if the sample has one or two copies of chrX.
+   */
+  public boolean hasMixedPloidy() {
+    List<SampleAllele> chrXAlleles = m_sampleMap.values().stream()
+        .filter(sa -> sa.getChromosome().equals("chrX"))
+        .toList();
+    return chrXAlleles.stream().anyMatch(SampleAllele::isHaploidGt) &&
+        !chrXAlleles.stream().allMatch(SampleAllele::isHaploidGt);
+  }
+
   private boolean isIgnorableCombination(String gene, NamedAllele hap) {
     if (gene.equalsIgnoreCase("UGT1A1")) {
       return hap.getName().contains("+");
@@ -493,7 +505,7 @@ public class MatchData {
   }
 
 
-  private static boolean areSampleAllelesHaploid(Collection<SampleAllele> sampleAlleles) {
+  static boolean areSampleAllelesHaploid(Collection<SampleAllele> sampleAlleles) {
     int s1 = 0;
     int s2 = 0;
     for (SampleAllele a : sampleAlleles) {
@@ -505,7 +517,9 @@ public class MatchData {
       }
     }
     // only a chromosome that can occur as a single copy can be haploid, however little of the sample is known
+    // and chrX is only haploid if every genotype is a bare single allele
     return (s1 == sampleAlleles.size() || s2 == sampleAlleles.size()) &&
-        sampleAlleles.stream().allMatch(a -> VcfReader.canBeHaploid(a.getChromosome()));
+        sampleAlleles.stream().allMatch(a -> VcfReader.canBeHaploid(a.getChromosome()) &&
+            (!a.getChromosome().equals("chrX") || a.isHaploidGt()));
   }
 }

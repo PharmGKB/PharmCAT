@@ -157,6 +157,13 @@ public class DiplotypeMatcher {
       DiplotypeMatch dm = new DiplotypeMatch(hm1, hm2, m_dataset);
       dm.addSequencePair(sequencePair);
       matches.add(dm);
+    } else if (m_dataset.isHaploid()) {
+      // each matched haplotype is a possible haploid call
+      for (BaseMatch hm : haplotypeMatches) {
+        DiplotypeMatch dm = new DiplotypeMatch(hm, null, m_dataset);
+        dm.addSequencePair(new String[] {seq});
+        matches.add(dm);
+      }
     } else {
       // return all possible pairings of matched haplotypes
       List<List<BaseMatch>> pairs = CombinationUtil.generatePerfectPairs(haplotypeMatches);

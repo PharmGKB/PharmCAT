@@ -51,6 +51,111 @@ class VcfReaderTest {
   }
 
 
+  private static VcfReader readChrX(TestInfo testInfo, String... genotypes) throws IOException {
+    StringBuilder builder = new StringBuilder("""
+        ##fileformat=VCFv4.2
+        ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+        """);
+    for (int x = 0; x < genotypes.length; x += 1) {
+      builder.append("chrX\t").append(100 + x).append("\t.\tC\tT\t.\tPASS\t.\tGT\t").append(genotypes[x]).append("\n");
+    }
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("chrX.vcf");
+    Files.writeString(vcfFile, builder.toString());
+    return new VcfReader(vcfFile);
+  }
+
+  /**
+   * chrX is haploid when every genotype is a bare single allele.
+   */
+  @Test
+  void testChrXAllHaploid(TestInfo testInfo) throws Exception {
+    VcfReader reader = readChrX(testInfo, "0", "1");
+
+    assertEquals(0, reader.getWarnings().size());
+    assertEquals("C", reader.getAlleleMap().get("chrX:100").getVcfCall());
+    assertNull(reader.getAlleleMap().get("chrX:100").getComputedAllele2());
+    assertEquals("T", reader.getAlleleMap().get("chrX:101").getVcfCall());
+    assertNull(reader.getAlleleMap().get("chrX:101").getComputedAllele2());
+  }
+
+  /**
+   * chrX with a mix of haploid and two-allele genotypes is left alone (the gene will not be called).
+   */
+  @Test
+  void testChrXMixedPloidy(TestInfo testInfo) throws Exception {
+    VcfReader reader = readChrX(testInfo, "0/0", "1", "0", "./1", "./0");
+    Map<String, SampleAllele> alleleMap = reader.getAlleleMap();
+
+    assertEquals(0, reader.getWarnings().size());
+    assertEquals(List.of("C/C", "T", "C", "./T", "./C"), alleleMap.values().stream().map(SampleAllele::getVcfCall).toList());
+  }
+
+  /**
+   * chrX is diploid when every genotype has two alleles: partial genotypes are then handled as on an autosome.
+   */
+  @Test
+  void testChrXDiploidPartial(TestInfo testInfo) throws Exception {
+    VcfReader reader = readChrX(testInfo, "0/0", "./1", "./0");
+    Map<String, SampleAllele> alleleMap = reader.getAlleleMap();
+
+    assertEquals("C/C", alleleMap.get("chrX:100").getVcfCall());
+    assertFalse(reader.getWarnings().containsKey("chrX:100"));
+
+    // half-missing ALT
+    assertEquals("./T", alleleMap.get("chrX:101").getVcfCall());
+    assertEquals(List.of("1 genotype found (GT=./1), expecting 2."), List.copyOf(reader.getWarnings().get("chrX:101")));
+
+    // half-missing reference is a missing position
+    assertFalse(alleleMap.containsKey("chrX:102"));
+    assertEquals(List.of("Ignoring: only a single genotype found (GT=./0).  Since it's reference, treating this as a " +
+            "missing position."),
+        List.copyOf(reader.getWarnings().get("chrX:102")));
+  }
+
+  /**
+   * A partial reference genotype is not a valid entry, so a later entry for the same position replaces it.
+   * This must work the same way on chrX as on an autosome.
+   */
+  @Test
+  void testDuplicateAfterPartialReference(TestInfo testInfo) throws Exception {
+    StringBuilder builder = new StringBuilder()
+        .append("##fileformat=VCFv4.2\n")
+        .append("##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n")
+        .append("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n");
+    for (String chr : List.of("chr1", "chrX")) {
+      // partial reference, then valid
+      builder.append(chr).append("\t100\t.\tC\tT\t.\tPASS\t.\tGT\t./0\n");
+      builder.append(chr).append("\t100\t.\tC\tT\t.\tPASS\t.\tGT\t0/1\n");
+      // valid, then partial reference
+      builder.append(chr).append("\t101\t.\tC\tT\t.\tPASS\t.\tGT\t0/1\n");
+      builder.append(chr).append("\t101\t.\tC\tT\t.\tPASS\t.\tGT\t./0\n");
+      // partial reference, then no call
+      builder.append(chr).append("\t102\t.\tC\tT\t.\tPASS\t.\tGT\t./0\n");
+      builder.append(chr).append("\t102\t.\tC\tT\t.\tPASS\t.\tGT\t./.\n");
+    }
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("duplicates.vcf");
+    Files.writeString(vcfFile, builder.toString());
+    VcfReader reader = new VcfReader(vcfFile);
+    Map<String, SampleAllele> alleleMap = reader.getAlleleMap();
+
+    String singleRefWarning = "Ignoring: only a single genotype found (GT=./0).  Since it's reference, treating this " +
+        "as a missing position.";
+    for (String chr : List.of("chr1", "chrX")) {
+      assertEquals("C/T", alleleMap.get(chr + ":100").getVcfCall(), chr);
+      assertEquals(List.of("Duplicate entry found in VCF; this entry trumps previous invalid entry.", singleRefWarning),
+          List.copyOf(reader.getWarnings().get(chr + ":100")), chr);
+
+      assertEquals("C/T", alleleMap.get(chr + ":101").getVcfCall(), chr);
+      assertEquals(List.of("Duplicate entry found in VCF; first valid entry trumps others."),
+          List.copyOf(reader.getWarnings().get(chr + ":101")), chr);
+
+      assertFalse(alleleMap.containsKey(chr + ":102"), chr);
+      assertEquals(List.of("Ignoring: no call (./.)", singleRefWarning),
+          List.copyOf(reader.getWarnings().get(chr + ":102")), chr);
+    }
+  }
+
   @Test
   void testAlleleOrder() throws Exception {
     VcfReader reader = new VcfReader(PathUtils.getPathToResource("org/pharmgkb/pharmcat/haplotype/VcfReaderTest-alleleOrder.vcf"));

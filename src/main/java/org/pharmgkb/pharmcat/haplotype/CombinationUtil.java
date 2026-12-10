@@ -42,8 +42,8 @@ public class CombinationUtil {
         break;
       }
     }
-    if (!VcfReader.canBeHaploid(alleles.get(0).getChromosome())) {
-      // a chromosome that always comes in pairs has two strands, however little of the sample is known
+    if (!MatchData.areSampleAllelesHaploid(alleles)) {
+      // a diploid sample has two strands, however little of it is known
       isS1Blank = false;
       isS2Blank = false;
     }

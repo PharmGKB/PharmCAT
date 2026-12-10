@@ -237,6 +237,61 @@ public class VcfReader implements VcfLineParser {
       }
       vcfParser.parse();
     }
+    resolveChrXPloidy();
+  }
+
+  /**
+   * chrX is only diploid if every genotype (of a gene) has two alleles.
+   * Single alleles are then handled the same way as on any other diploid chromosome.
+   * <p>
+   * If every genotype is a bare single allele (e.g. {@code 0}) it is haploid, and if there is a mix the gene will not
+   * be called (see {@link MatchData#hasMixedPloidy()}), so nothing is done for either.
+   */
+  private void resolveChrXPloidy() {
+    Map<String, List<String>> chrPosByGene = new HashMap<>();
+    for (String chrPos : m_alleleMap.keySet()) {
+      if (m_alleleMap.get(chrPos).getChromosome().equals("chrX")) {
+        String gene = m_locationsByGene == null ? null : m_locationsByGene.get(chrPos);
+        chrPosByGene.computeIfAbsent(gene == null ? "" : gene, g -> new ArrayList<>())
+            .add(chrPos);
+      }
+    }
+    for (List<String> chrPositions : chrPosByGene.values()) {
+      if (chrPositions.stream().anyMatch(cp -> m_alleleMap.get(cp).isHaploidGt())) {
+        continue;
+      }
+      for (String chrPos : chrPositions) {
+        String gt = m_alleleMap.get(chrPos).getGt();
+        List<String> gtNonMissing = Arrays.stream(GT_DELIMITER.split(gt))
+            .filter(g -> !g.equals("."))
+            .toList();
+        if (gtNonMissing.size() != 1) {
+          continue;
+        }
+        if (gtNonMissing.get(0).equals("0")) {
+          warnSingleReference(chrPos, gt);
+          m_alleleMap.remove(chrPos);
+          m_discardedPositions.add(chrPos);
+        } else {
+          warnSingleAllele(chrPos, gt);
+        }
+      }
+    }
+  }
+
+  private void warnSingleReference(String chrPos, String gt) {
+    // treating "./0" or "0/." like any other missing position
+    addWarning(chrPos, "Ignoring: only a single genotype found (GT=" + gt +
+        ").  Since it's reference, treating this as a missing position.");
+  }
+
+  private void warnHaploid(String chrPos, String gt) {
+    addWarning(chrPos, "Only 1 allele found (GT=" + gt + getGeneForWarning(chrPos) +
+        "), expecting 2. Treating the other allele as missing (like " + gt + "|.).");
+  }
+
+  private void warnSingleAllele(String chrPos, String gt) {
+    addWarning(chrPos, "1 genotype found (GT=" + gt + getGeneForWarning(chrPos) + "), expecting 2.");
   }
 
 
@@ -265,16 +320,22 @@ public class VcfReader implements VcfLineParser {
     }
 
     final String chrPos = position.getChromosome() + ":" + position.getPosition();
+    boolean replacesPartialReference = false;
     if (m_alleleMap.containsKey(chrPos)) {
-      // The preprocessor will split out PGx variants and non-PGx variants into 2 separate lines and add a filter code
-      // on the second entry. Don't bother printing warning in this case.
-      if (!position.getFilters().contains(sf_filterCodeRef) &&
-          !position.getFilters().contains(sf_filterCodeAlt) &&
-          !position.getFilters().contains(sf_filterCodeIndel)) {
-        addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
-            "Duplicate entry: first valid position wins");
+      if (isChrXPartialReference(m_alleleMap.get(chrPos))) {
+        // a partial reference genotype on chrX is never used (see resolveChrXPloidy), so it's not a valid entry
+        replacesPartialReference = true;
+      } else {
+        // The preprocessor will split out PGx variants and non-PGx variants into 2 separate lines and add a filter code
+        // on the second entry. Don't bother printing warning in this case.
+        if (!position.getFilters().contains(sf_filterCodeRef) &&
+            !position.getFilters().contains(sf_filterCodeAlt) &&
+            !position.getFilters().contains(sf_filterCodeIndel)) {
+          addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
+              "Duplicate entry: first valid position wins");
+        }
+        return;
       }
-      return;
     }
 
     // only care about locations of interest
@@ -342,19 +403,14 @@ public class VcfReader implements VcfLineParser {
       } else if (gtNonMissing.size() == 1) {
         if (!position.getChromosome().equals("chrX")) {
           if (gtNonMissing.get(0) == 0) {
-            // treating "./0" or "0/." like any other missing position
-            addWarning(chrPos, "Ignoring: only a single genotype found (GT=" + gt +
-                ").  Since it's reference, treating this as a missing position.");
+            warnSingleReference(chrPos, gt);
             m_discardedPositions.add(chrPos);
             return;
           }
           if (gtArray.length == 1) {
-            // haploid GT (e.g. "1")
-            addWarning(chrPos, "Only 1 allele found (GT=" + gt + getGeneForWarning(chrPos) +
-                "), expecting 2. Treating the other allele as missing (like " + gt + "|.).");
+            warnHaploid(chrPos, gt);
           } else {
-            addWarning(chrPos, gtNonMissing.size() + " genotype found (GT=" + gt + getGeneForWarning(chrPos) +
-                "), expecting 2.");
+            warnSingleAllele(chrPos, gt);
           }
         }
       }
@@ -531,11 +587,29 @@ public class VcfReader implements VcfLineParser {
     boolean treatUndocumentedAsReference = m_locationsByGene != null && treatUndocumentedAsReference(chrPos);
     SampleAllele sampleAllele = new SampleAllele(position.getChromosome(), position.getPosition(), a1, a2, isPhased,
         isEffectivelyPhased, phaseSet, vcfAlleles, gt, undocumentedVariations, treatUndocumentedAsReference);
+    if (replacesPartialReference) {
+      warnSingleReference(chrPos, m_alleleMap.get(chrPos).getGt());
+    }
     m_alleleMap.put(chrPos, sampleAllele);
-    if (m_discardedPositions.contains(chrPos)) {
+    if (m_discardedPositions.contains(chrPos) || replacesPartialReference) {
       addWarning(chrPos, "Duplicate entry found in VCF; this entry trumps previous invalid entry.",
           "Duplicate entry: first valid position wins");
     }
+  }
+
+  /**
+   * Checks if this is a partial genotype on chrX with a reference allele (e.g. {@code ./0}).
+   * It is either discarded as a missing position or belongs to a gene that will not be called (see
+   * {@link #resolveChrXPloidy()}).
+   */
+  private static boolean isChrXPartialReference(SampleAllele sampleAllele) {
+    if (!sampleAllele.getChromosome().equals("chrX") || sampleAllele.isHaploidGt()) {
+      return false;
+    }
+    List<String> gtNonMissing = Arrays.stream(GT_DELIMITER.split(sampleAllele.getGt()))
+        .filter(g -> !g.equals("."))
+        .toList();
+    return gtNonMissing.size() == 1 && gtNonMissing.get(0).equals("0");
   }
 
   /**

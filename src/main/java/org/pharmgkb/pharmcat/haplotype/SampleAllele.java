@@ -208,6 +208,13 @@ public class SampleAllele implements Comparable<SampleAllele> {
   }
 
   /**
+   * Checks if the VCF genotype is a bare single allele (e.g. {@code 0} or {@code 1}).
+   */
+  boolean isHaploidGt() {
+    return VcfReader.GT_DELIMITER.split(m_gt).length == 1;
+  }
+
+  /**
    * Gets the GT value from the VCF.
    */
   public String getGt() {

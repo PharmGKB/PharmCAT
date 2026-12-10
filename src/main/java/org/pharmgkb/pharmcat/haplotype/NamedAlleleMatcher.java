@@ -239,6 +239,21 @@ public class NamedAlleleMatcher {
   }
 
   /**
+   * Checks if the gene has a mix of haploid and diploid genotypes, in which case it cannot be called.
+   * If so, this adds a no-call for the gene to {@code resultBuilder}.
+   */
+  private boolean hasMixedPloidy(MatchData data, ResultBuilder resultBuilder) {
+    if (!data.hasMixedPloidy()) {
+      return false;
+    }
+    String gene = data.getGene();
+    resultBuilder.noCall(gene, data, List.of(new MessageAnnotation(MessageAnnotation.TYPE_NOTE, "mixed-ploidy",
+        "Cannot call " + gene + " - it has both haploid (e.g. 0) and diploid (e.g. 0/0) genotypes, so " +
+            "there is no way to tell if the sample has one or two copies of chrX")));
+    return true;
+  }
+
+  /**
    * Call standard gene haplotypes.
    * Missing alleles in {@link NamedAllele}s should be treated as reference.
    * This determines how to interpret PharmCAT named allele definitions, not sample data.
@@ -252,6 +267,9 @@ public class NamedAlleleMatcher {
       return;
     }
     if (!hasRequiredPositions(data, resultBuilder)) {
+      return;
+    }
+    if (hasMixedPloidy(data, resultBuilder)) {
       return;
     }
 
@@ -312,6 +330,9 @@ public class NamedAlleleMatcher {
       return;
     }
     if (!hasRequiredPositions(origData, resultBuilder)) {
+      return;
+    }
+    if (hasMixedPloidy(origData, resultBuilder)) {
       return;
     }
 

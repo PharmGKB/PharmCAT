@@ -224,6 +224,11 @@ homozygotes.
 Based on the VCF file format specifications, chrX should be observed as a haploid (_GT field = 0_) in a male with a
 single X chromosome and a diplotype (_GT field = 0/0_) in a female with two X chromosomes.
 
+PharmCAT relies on this to decide whether to look for a single allele or a diplotype for G6PD: it looks for a single
+allele if every G6PD genotype is haploid, and for a diplotype if every G6PD genotype has two alleles (including partial
+genotypes such as `./1`, which are handled the same way as on any other chromosome).  If a sample has a mix of
+haploid and diploid G6PD genotypes, PharmCAT cannot tell how many X chromosomes the sample has and will not call G6PD.
+
 In reality, for many variant calling pipelines, you will find that all samples are diploid on the X chromosome
 regardless of the number of X chromosomes a sample actually has. Male samples (or a sample with a single X chromosome)
 appear to be homozygous across all chrX positions, while female samples (or samples with more than one X chromosome)

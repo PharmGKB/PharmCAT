@@ -107,7 +107,7 @@ public class ResultSerializer {
 
       boolean missingRequired = false;
       for (MessageAnnotation msg : call.getWarnings()) {
-        if (msg.getName().equals("unphased-priority")) {
+        if (msg.getName().equals("unphased-priority") || msg.getName().equals("mixed-ploidy")) {
           builder.append("<p>")
               .append(msg.getMessage())
               .append("</p>\n");

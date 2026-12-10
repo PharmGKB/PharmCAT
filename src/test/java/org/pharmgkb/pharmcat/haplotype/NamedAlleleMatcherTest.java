@@ -37,6 +37,7 @@ import org.pharmgkb.pharmcat.haplotype.model.CombinationMatch;
 import org.pharmgkb.pharmcat.haplotype.model.DiplotypeMatch;
 import org.pharmgkb.pharmcat.haplotype.model.GeneCall;
 import org.pharmgkb.pharmcat.haplotype.model.Result;
+import org.pharmgkb.pharmcat.reporter.model.MessageAnnotation;
 import org.pharmgkb.pharmcat.phenotype.Phenotyper;
 import org.pharmgkb.pharmcat.reporter.ReportContext;
 import org.pharmgkb.pharmcat.reporter.format.HtmlFormat;
@@ -1676,6 +1677,98 @@ public class NamedAlleleMatcherTest {
       assertEquals(List.of("diplotype: *3C/g.18130687?"),
           callNames(result.getGeneCalls().stream().filter(gc -> gc.getGene().equals("TPMT")).findFirst().orElseThrow()),
           "among reference, GT=" + gt);
+    }
+  }
+
+
+  private static GeneCall callG6pd(TestVcfBuilder vcfBuilder, String gt, boolean findCombinations) throws Exception {
+    Path vcfFile = vcfBuilder
+        .variationAsIs("G6PD", "rs1050828", gt, "C", "T")
+        .generate();
+    Result result = vcfBuilder.getMatcher(findCombinations, true, false).call(new VcfFile(vcfFile), null);
+    return result.getGeneCalls().stream()
+        .filter(gc -> gc.getGene().equals("G6PD"))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  /**
+   * A haploid sample that matches several alleles gets one haploid candidate per allele, not pairs of them.
+   */
+  @Test
+  void testHaploidOnChrXWithSeveralMatches(TestInfo testInfo) throws Exception {
+    GeneCall geneCall = callSingleRecord(testInfo, "G6PD", "chrX\t154536002\trs1050828\tC\tT\t.\tPASS\t.\tGT\t1",
+        false);
+    assertEquals(List.of("diplotype: 202G>A_376A>G_1264C>G", "diplotype: A- 202A_376G", "diplotype: Asahi",
+        "diplotype: Hechi"), callNames(geneCall).stream().sorted().toList());
+    for (DiplotypeMatch dm : geneCall.getDiplotypes()) {
+      assertNull(dm.getHaplotype2());
+    }
+  }
+
+  /**
+   * chrX with a mix of haploid and two-allele genotypes is not called: there is no way to tell if the sample has one
+   * or two copies of chrX.
+   */
+  @Test
+  void testMixedPloidyOnChrXIsNotCalled(TestInfo testInfo) throws Exception {
+    for (boolean findCombinations : List.of(false, true)) {
+      // haploid among diploid
+      for (String gt : List.of("1", "0")) {
+        GeneCall geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").female(), gt, findCombinations);
+        assertEquals(List.of(), callNames(geneCall), "female, GT=" + gt);
+        assertEquals(List.of("mixed-ploidy"), geneCall.getWarnings().stream().map(MessageAnnotation::getName).toList());
+      }
+      // diploid among haploid
+      for (String gt : List.of("./1", "1/.", "1|.", ".|1", "./0", "0/1", "1/1")) {
+        GeneCall geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").male(), gt, findCombinations);
+        assertEquals(List.of(), callNames(geneCall), "male, GT=" + gt);
+        assertEquals(List.of("mixed-ploidy"), geneCall.getWarnings().stream().map(MessageAnnotation::getName).toList());
+      }
+    }
+  }
+
+  /**
+   * chrX is diploid when every genotype has two alleles: a partial genotype is then handled as on an autosome.
+   */
+  @Test
+  void testPartialOnDiploidChrX(TestInfo testInfo) throws Exception {
+    for (String gt : List.of("./1", "1/.", "1|.", ".|1")) {
+      GeneCall geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").female(), gt, false);
+      assertEquals(List.of(), callNames(geneCall), "default, GT=" + gt);
+      assertEquals(List.of(), geneCall.getWarnings());
+
+      geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").female(), gt, true);
+      assertEquals(List.of("diplotype: Asahi/g.154536002?"), callNames(geneCall), "research, GT=" + gt);
+    }
+  }
+
+  /**
+   * A lone reference allele on a diploid chrX is discarded as a missing position, like on an autosome.
+   */
+  @Test
+  void testPartialReferenceOnDiploidChrX(TestInfo testInfo) throws Exception {
+    for (String gt : List.of("./0", "0/.", "0|.", ".|0")) {
+      for (boolean findCombinations : List.of(false, true)) {
+        GeneCall geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").female(), gt, findCombinations);
+        assertEquals(List.of("diplotype: B (reference)/B (reference)"), callNames(geneCall),
+            "GT=" + gt + ", findCombinations=" + findCombinations);
+        assertEquals(List.of(), geneCall.getWarnings());
+      }
+    }
+  }
+
+  /**
+   * A partial genotype that is the only record on chrX is diploid, not haploid.
+   */
+  @Test
+  void testPartialOnlyRecordOnChrX(TestInfo testInfo) throws Exception {
+    for (String gt : List.of("./1", "1/.", "1|.", ".|1")) {
+      String record = "chrX\t154536002\trs1050828\tC\tT\t.\tPASS\t.\tGT\t" + gt;
+      assertEquals(List.of(), callNames(callSingleRecord(testInfo, "G6PD", record, false)), "default, GT=" + gt);
+      assertEquals(List.of("diplotype: 202G>A_376A>G_1264C>G/g.154536002?", "diplotype: A- 202A_376G/g.154536002?",
+              "diplotype: Asahi/g.154536002?", "diplotype: Hechi/g.154536002?"),
+          callNames(callSingleRecord(testInfo, "G6PD", record, true)), "research, GT=" + gt);
     }
   }
 
