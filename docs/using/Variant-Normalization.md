@@ -232,9 +232,9 @@ chr10	94949281	.	G	.	.	PCATxINDEL	.	GT	0/0
 ```
 
 ### Prioritizing pharmacogenetic variants at positions that have both SNP(s) and INDEL(s)
-!! need to double check
 
 Note that pharmacogenetic INDELs should be listed ahead of the non-pharmacogenetic SNPs. Information of other alternative alleles need to be completed so that the variant representation format matches the format that PharmCAT expects.
+The non-pharmacogenetic SNP is not in the output here because the sample does not have it.
 
 Alternate format:
 ```
@@ -244,9 +244,26 @@ chr13	48037782	rs746071566	AGGAGTC	A,<*>	.	PASS	.	GT	0/0
 
 Normalized:
 ```
-chr13	48037782	rs746071566	AGGAGTC	AGGAGTCGGAGTC,A	.	PASS	.	GT	0/0
-chr13	48037782	rs746071566	A	C	.	PASS	.	GT	0/0
+chr13	48037782	rs746071566	AGGAGTC	AGGAGTCGGAGTC,A	.	PASS	PX=NUDT15	GT	0/0
 chr13	48037782	rs746071566	AGGAGTC	<*>	.	PCATxINDEL	.	GT	0/0
+```
+
+### A variant that is at another position once it is normalized
+
+A record can start at a pharmacogenetic position and still not be a variant at that position.  Here the second
+record is the deletion of one `T` in the UGT1A1 TA repeat.  Left-aligned, it is `AT` > `A` at chr2:233760234, which is
+not a position in PharmCAT's allele definitions, so it is not in the output, like any other variant that PharmCAT has
+no definition for.  The sample is reference at chr2:233760233.
+
+Alternate format:
+```
+chr2	233760233	.	CAT	C	.	PASS	.	GT	0/0
+chr2	233760233	.	CAT	CA	.	PASS	.	GT	0/1
+```
+
+Normalized:
+```
+chr2	233760233	rs3064744	CAT	CATAT,CATATAT,C	.	PASS	PX=UGT1A1	GT	0/0
 ```
 
 ### Filling up multiallelic SNPs
