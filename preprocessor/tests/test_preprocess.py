@@ -312,7 +312,7 @@ def test_split_records_that_cannot_be_combined():
         }
 
 
-def _preprocess_records(samples: list[str], records: list[list[str]]) -> dict:
+def _preprocess_records(samples: list[str], records: list[list[str]], expected_filter: str = 'PASS') -> dict:
     """
     Preprocess a VCF with these records (chromosome, position, REF, ALT, then a genotype per sample).
     Returns the genotypes in the result, by (chromosome, position, ALT).
@@ -339,7 +339,7 @@ def _preprocess_records(samples: list[str], records: list[list[str]]) -> dict:
         for line in helpers.read_vcf(tmp_dir / (basename + '.preprocessed.vcf.bgz'), bgzipped=True).split('\n'):
             if line.startswith('chr'):
                 fields = line.split('\t')
-                assert fields[6] == 'PASS'
+                assert fields[6] == expected_filter
                 result[(fields[0], fields[1], fields[4])] = fields[9:]
         return result
 
@@ -384,6 +384,33 @@ def test_split_records_keep_phasing():
     # the records are sorted before they are joined
     assert _preprocess_records(samples, [g_record, c_record]) == {
         ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
+    }
+
+
+def test_split_records_three_records():
+    """
+    A position split over three records: phasing and conflicts are worked out over all of them.
+    """
+    # genotype for ALT A, for ALT G, for ALT T, expected with ALT A,G,T
+    cases = [
+        ['0|1', '0/0', '0/0', '0|1'],
+        ['0/0', '0|1', '0/0', '0|2'],
+        ['0/0', '0/0', '0|1', '0|3'],
+        ['0|1', '0|1', '0/0', '2|1'],
+        # unphased in one of the records with an ALT allele
+        ['0|1', '0/1', '0/0', '2/1'],
+        ['0|0', '0|0', '0/1', '0/3'],
+        ['1|0', '0|1', '0/0', '1|2'],
+        ['0/0', '0/0', '0/0', '0/0'],
+        # more ALT alleles than alleles
+        ['1/1', '0/1', '0/1', '1/1/2/3'],
+        ['0|1', '0|1', '1|0', '1/2/3'],
+    ]
+    samples = ['S%d' % i for i in range(len(cases))]
+    records = [['chr19', '38451842', 'C', alt] + [c[i] for c in cases] for i, alt in enumerate(['A', 'G', 'T'])]
+
+    assert _preprocess_records(samples, records, 'PCATxCONFLICT') == {
+        ('chr19', '38451842', 'A,G,T'): [c[3] for c in cases]
     }
 
 

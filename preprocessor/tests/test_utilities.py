@@ -717,6 +717,38 @@ def test_get_chrx_haploid_samples():
             utils._get_chrx_haploid_samples(bgz_file, len(samples))
 
 
+def test_fix_joined_genotypes_in_separate_records():
+    """
+    "bcftools norm -m+" does not join SNPs with INDELs, so the ALT alleles of a sample that cannot be combined may be
+    in two records.  Each gets the ALT alleles it has, filled up to more than two alleles, which PharmCAT will not
+    call.  (No PharmCAT position has both SNPs and INDELs, so this cannot be tested with the preprocessor as a whole.)
+    """
+    header = ('##fileformat=VCFv4.2\n'
+              '##contig=<ID=chr2>\n'
+              '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+              '##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">\n'
+              '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tCONFLICT\tOK\tHAPLOID\tPHASING\n')
+    with tempfile.TemporaryDirectory() as td:
+        vcf_file = Path(td) / 'joined.vcf'
+        with open(vcf_file, 'w') as f:
+            f.write(header)
+            f.write('chr2\t100\t.\tC\tT,G\t.\tPASS\t.\tGT:DP\t1/1:9\t0/2:8\t1:7\t0/1:6\n')
+            f.write('chr2\t100\t.\tCAT\tC\t.\tPCATxALT\t.\tGT:DP\t0/1:9\t0|0:8\t1:7\t0/0:6\n')
+            f.write('chr2\t200\t.\tC\tT\t.\tPASS\t.\tGT:DP\t0/1:9\t0/1:8\t1:7\t0/1:6\n')
+        bgz_file = utils.bgzip_vcf(vcf_file)
+
+        # (number of alleles, [(ALT, number of copies), ...]) by sample
+        conflicts = {('chr2', '100'): {0: (2, [('T', 2), ('C', 1)]), 2: (1, [('T', 1), ('C', 1)])}}
+        phasing = {('chr2', '100'): {3: True}}
+        fixed = utils._fix_joined_genotypes(bgz_file, conflicts, phasing, Path(td) / 'fixed.vcf')
+        lines = [x for x in helpers.read_vcf(fixed, bgzipped=True).split('\n') if x.startswith('chr')]
+        assert lines == [
+            'chr2\t100\t.\tC\tT,G\t.\tPCATxCONFLICT\t.\tGT:DP\t1/1/.:9\t0/2:8\t1/./.:7\t0|1:6',
+            'chr2\t100\t.\tCAT\tC\t.\tPCATxALT;PCATxCONFLICT\t.\tGT:DP\t1/./.:9\t0|0:8\t1/./.:7\t0|0:6',
+            'chr2\t200\t.\tC\tT\t.\tPASS\t.\tGT:DP\t0/1:9\t0/1:8\t1:7\t0/1:6',
+        ]
+
+
 def test_fix_joined_genotypes_existing_filter():
     """
     The PCATxCONFLICT filter is added to the filters a record has, and is not added again to a record that already
