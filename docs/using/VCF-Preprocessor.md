@@ -94,33 +94,33 @@ chr1_set2.vcf
 : Generate 1 VCF file per sample.
 
 -0 <span class="altArg"><br />or --missing-to-ref</span>
-: Assume genotypes at absent or unspecified PGx sites are `0/0`. DANGEROUS!
+: Assume genotypes at absent or unspecified PGx sites are `0|0`. DANGEROUS!
   _Modifying the data in this way can lead to different results in PharmCAT_.
 : This option will add missing PGx positions to the output.
 : This option is equivalent to using both `--absent-to-ref` and `--unspecified-to-ref`.
   Please consult the documentation of those flags for details.
 
 --absent-to-ref
-: Assume genotypes at absent PGx sites are `0/0`. DANGEROUS!
+: Assume genotypes at absent PGx sites are `0|0`. DANGEROUS!
   _Modifying the data in this way can lead to different results in PharmCAT_.
-: This option will add PGx positions that are absent from the input VCF into the output as homozygous reference (`0/0`).
+: This option will add PGx positions that are absent from the input VCF into the output as homozygous reference (`0|0`).
 : This should only be used if you are sure your data is reference at the absent positions instead of being 
   unreadable/uncallable at the those positions.
-: On chrX, a sample is given `0` instead of `0/0` if every chrX genotype it has is haploid (e.g. `0` or `1`).  Missing
+: On chrX, a sample is given `0` instead of `0|0` if every chrX genotype it has is haploid (e.g. `0` or `1`).  Missing
   genotypes are ignored when deciding this, unless a sample has nothing else on chrX: it is then given `0` if they are
-  all written as `.`.  A sample with no chrX genotypes is given `0/0`.
+  all written as `.`.  A sample with no chrX genotypes is given `0|0`.
 
 --unspecified-to-ref
-: Assume unspecified genotypes (`./.`) as `0/0` when every sample is `./.`. DANGEROUS!
+: Assume unspecified genotypes (`./.`) as `0|0` when every sample is `./.`. DANGEROUS!
   _Modifying the data in this way can lead to different results in PharmCAT_.
-: This option will convert an unspecified PGx position to homozygous reference (`0/0`).
+: This option will convert an unspecified PGx position to homozygous reference (`0|0`).
 : Unspecified PGx positions are those whose genotypes are unspecified (`./.`) in every single sample.
   As such, this check really only makes sense when working with multi-sample VCF files.
-: This option will not convert `./.` to `0/0` when there is a specified genotype at a PGx position as these `./.`
+: This option will not convert `./.` to `0|0` when there is a specified genotype at a PGx position as these `./.`
   calls are likely left unspecified for good reasons.
-: On chrX, a sample is given `0` instead of `0/0` if every chrX genotype it has is haploid (e.g. `0` or `1`).  Missing
+: On chrX, a sample is given `0` instead of `0|0` if every chrX genotype it has is haploid (e.g. `0` or `1`).  Missing
   genotypes are ignored when deciding this, unless a sample has nothing else on chrX: it is then given `0` if they are
-  all written as `.`.  A sample with no chrX genotypes is given `0/0`.
+  all written as `.`.  A sample with no chrX genotypes is given `0|0`.
 
 -c <span class="altArg"><br />or --concurrent-mode</span>
 : Enable concurrent mode. This defaults to using one less than the number of CPU cores available.
