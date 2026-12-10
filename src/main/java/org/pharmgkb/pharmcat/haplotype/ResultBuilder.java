@@ -205,9 +205,8 @@ public class ResultBuilder {
       builder.append(" required to meet AMP Tier 1 requirements:  ")
           .append(String.join(", ", matchData.getMissingAmp1Positions()))
           .append(". See https://www.clinpgx.org/ampAllelesToTest for details.");
-      if (warnings == null) {
-        warnings = new ArrayList<>();
-      }
+      // the caller's list may be immutable
+      warnings = warnings == null ? new ArrayList<>() : new ArrayList<>(warnings);
       warnings.add(new MessageAnnotation(MessageAnnotation.TYPE_NOTE, "missing-amp1-position", builder.toString()));
     }
 

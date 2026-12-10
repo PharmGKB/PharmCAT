@@ -210,6 +210,9 @@ public class NamedAlleleMatcher {
       if (!m_callCyp2d6 && gene.equals("CYP2D6")) {
         continue;
       }
+      if (hasUnsupportedGenotypes(vcfReader, gene, resultBuilder)) {
+        continue;
+      }
       if (isLowestFunctionGene(gene)) {
         callLowestFunctionGene(vcfReader.getSampleId(), gene, alleleMap, resultBuilder);
       } else {
@@ -217,6 +220,26 @@ public class NamedAlleleMatcher {
       }
     }
     return resultBuilder.build(m_env);
+  }
+
+  /**
+   * Checks if the gene has a genotype with more than two alleles, at least one of which is a variant, in which case it
+   * cannot be called.
+   * If so, this adds a no-call for the gene to {@code resultBuilder}.
+   */
+  private boolean hasUnsupportedGenotypes(VcfReader vcfReader, String gene, ResultBuilder resultBuilder) {
+    List<String> unsupported = vcfReader.getUnsupportedGenotypes().entrySet().stream()
+        .filter(e -> gene.equals(m_definitionReader.getLocationsByGene().get(e.getKey())))
+        .map(e -> e.getKey() + " (GT=" + e.getValue() + ")")
+        .toList();
+    if (unsupported.isEmpty()) {
+      return false;
+    }
+    MatchData data = initializeCallData(vcfReader.getSampleId(), vcfReader.getAlleleMap(), gene, true, false);
+    resultBuilder.noCall(gene, data, List.of(new MessageAnnotation(MessageAnnotation.TYPE_NOTE, "unsupported-genotype",
+        "Cannot call " + gene + " - found a genotype with more than two alleles at " +
+            String.join(", ", unsupported) + ", and only 1 or 2 are supported")));
+    return true;
   }
 
   private boolean hasRequiredPositions(MatchData data, ResultBuilder resultBuilder) {

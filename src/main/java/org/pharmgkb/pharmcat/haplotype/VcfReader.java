@@ -71,6 +71,8 @@ public class VcfReader implements VcfLineParser {
   // <chr:position, warning>
   private final SortedSetMultimap<String, String> m_warnings = TreeMultimap.create();
   private final Set<String> m_discardedPositions = new HashSet<>();
+  // <chr:position, GT>
+  private final SortedMap<String, String> m_unsupportedGenotypes = new TreeMap<>(ChromosomePositionComparator.getComparator());
 
 
   /**
@@ -162,6 +164,17 @@ public class VcfReader implements VcfLineParser {
    */
   public SortedMap<String, SampleAllele> getAlleleMap() {
     return m_alleleMap;
+  }
+
+
+  /**
+   * Gets genotypes that cannot be interpreted but have a variant allele (e.g. {@code 0/1/1}).
+   * A gene with one of these cannot be called.
+   *
+   * @return map of {@code <chr:position, GT>}
+   */
+  public SortedMap<String, String> getUnsupportedGenotypes() {
+    return m_unsupportedGenotypes;
   }
 
 
@@ -389,6 +402,19 @@ public class VcfReader implements VcfLineParser {
       return;
     }
 
+    if (gtArray.length > 2) {
+      String msg = gtArray.length + " genotypes found (GT=" + gt + getGeneForWarning(chrPos) +
+          "), only 1 or 2 are supported.";
+      if (gtNonMissing.stream().allMatch(g -> g == 0)) {
+        addWarning(chrPos, "Ignoring: " + msg + "  Since it's reference, treating this as a missing position.");
+      } else {
+        addWarning(chrPos, msg + "  Its gene will not be called.");
+        m_unsupportedGenotypes.put(chrPos, gt);
+      }
+      m_discardedPositions.add(chrPos);
+      return;
+    }
+
     if (sf_haploidChromosomes.contains(position.getChromosome())) {
       // expect a single allele
       if (gtNonMissing.size() > 1) {
@@ -397,10 +423,7 @@ public class VcfReader implements VcfLineParser {
       }
     } else {
       // diploid chromosome
-      if (gtNonMissing.size() > 2) {
-        addWarning(chrPos, gtNonMissing.size() + " genotypes found (GT=" + gt + getGeneForWarning(chrPos) +
-            "). Will only use first two genotypes.");
-      } else if (gtNonMissing.size() == 1) {
+      if (gtNonMissing.size() == 1) {
         if (!position.getChromosome().equals("chrX")) {
           if (gtNonMissing.get(0) == 0) {
             warnSingleReference(chrPos, gt);
@@ -591,6 +614,10 @@ public class VcfReader implements VcfLineParser {
       warnSingleReference(chrPos, m_alleleMap.get(chrPos).getGt());
     }
     m_alleleMap.put(chrPos, sampleAllele);
+    if (!isChrXPartialReference(sampleAllele)) {
+      // not a valid entry (see resolveChrXPloidy), so it does not replace anything
+      m_unsupportedGenotypes.remove(chrPos);
+    }
     if (m_discardedPositions.contains(chrPos) || replacesPartialReference) {
       addWarning(chrPos, "Duplicate entry found in VCF; this entry trumps previous invalid entry.",
           "Duplicate entry: first valid position wins");

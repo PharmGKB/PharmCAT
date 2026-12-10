@@ -3,6 +3,7 @@ package org.pharmgkb.pharmcat.haplotype;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -154,6 +155,52 @@ class VcfReaderTest {
       assertEquals(List.of("Ignoring: no call (./.)", singleRefWarning),
           List.copyOf(reader.getWarnings().get(chr + ":102")), chr);
     }
+  }
+
+  /**
+   * A genotype with more than two alleles is not supported: the position is treated as missing.
+   */
+  @Test
+  void testMoreThanTwoAlleles(TestInfo testInfo) throws Exception {
+    List<String> genotypes = List.of("././1", "0/1/1", "1|1|0", "./././.", "0/0/0");
+    StringBuilder builder = new StringBuilder()
+        .append("##fileformat=VCFv4.2\n")
+        .append("##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n")
+        .append("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n");
+    for (String chr : List.of("chr1", "chrX", "chrM")) {
+      for (int x = 0; x < genotypes.size(); x += 1) {
+        builder.append(chr).append("\t").append(100 + x).append("\t.\tC\tT\t.\tPASS\t.\tGT\t")
+            .append(genotypes.get(x)).append("\n");
+      }
+      // so that there is something valid on each chromosome
+      builder.append(chr).append("\t200\t.\tC\tT\t.\tPASS\t.\tGT\t").append(chr.equals("chrM") ? "1" : "0/1")
+          .append("\n");
+    }
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("polyploid.vcf");
+    Files.writeString(vcfFile, builder.toString());
+    VcfReader reader = new VcfReader(vcfFile);
+
+    assertEquals(List.of("chr1:200", "chrM:200", "chrX:200"), List.copyOf(reader.getAlleleMap().keySet()));
+    for (String chr : List.of("chr1", "chrX", "chrM")) {
+      for (int x = 0; x < genotypes.size(); x += 1) {
+        String gt = genotypes.get(x);
+        String expected = switch (gt) {
+          case "./././." -> "Ignoring: no call (./././.)";
+          case "0/0/0" -> "Ignoring: 3 genotypes found (GT=0/0/0), only 1 or 2 are supported.  " +
+              "Since it's reference, treating this as a missing position.";
+          default -> "3 genotypes found (GT=" + gt + "), only 1 or 2 are supported.  Its gene will not be called.";
+        };
+        assertEquals(List.of(expected), List.copyOf(reader.getWarnings().get(chr + ":" + (100 + x))), chr + " " + gt);
+      }
+    }
+    // only those with a variant allele
+    Map<String, String> expectedUnsupported = new HashMap<>();
+    for (String chr : List.of("chr1", "chrX", "chrM")) {
+      expectedUnsupported.put(chr + ":100", "././1");
+      expectedUnsupported.put(chr + ":101", "0/1/1");
+      expectedUnsupported.put(chr + ":102", "1|1|0");
+    }
+    assertEquals(expectedUnsupported, reader.getUnsupportedGenotypes());
   }
 
   @Test

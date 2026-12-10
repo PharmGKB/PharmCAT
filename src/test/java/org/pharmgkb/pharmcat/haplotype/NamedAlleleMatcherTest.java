@@ -1693,6 +1693,66 @@ public class NamedAlleleMatcherTest {
   }
 
   /**
+   * A genotype with more than two alleles cannot be interpreted.  If any of them is a variant the gene is not called;
+   * if not, it is a missing position.
+   */
+  @Test
+  void testMoreThanTwoAlleles(TestInfo testInfo) throws Exception {
+    // record -> gene
+    Map<String, String> records = Map.of(
+        "chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t", "DPYD",
+        "chr10\t94781859\trs4244285\tG\tA\t.\tPASS\t.\tGT\t", "CYP2C19",
+        "chrX\t154536002\trs1050828\tC\tT\t.\tPASS\t.\tGT\t", "G6PD"
+    );
+    for (boolean findCombinations : List.of(false, true)) {
+      for (String record : records.keySet()) {
+        String gene = records.get(record);
+        for (String gt : List.of("0/1/1", "0/0/1", "././1", "1|1|0", "1/1/1/1")) {
+          GeneCall geneCall = callSingleRecord(testInfo, gene, record + gt, findCombinations);
+          assertEquals(List.of(), callNames(geneCall), gene + ", GT=" + gt);
+          assertEquals(List.of("unsupported-genotype"), noteNames(geneCall), gene + ", GT=" + gt);
+        }
+        // nothing but reference: same as having no record for the position
+        for (String gt : List.of("0/0/0", "././0")) {
+          GeneCall geneCall = callSingleRecord(testInfo, gene, record + gt, findCombinations);
+          assertEquals(List.of(), callNames(geneCall), gene + ", GT=" + gt);
+          assertEquals(List.of(), noteNames(geneCall), gene + ", GT=" + gt);
+        }
+      }
+    }
+  }
+
+  /**
+   * A valid entry for the same position replaces a genotype with more than two alleles.
+   */
+  @Test
+  void testMoreThanTwoAllelesThenValidDuplicate(TestInfo testInfo) throws Exception {
+    String record = "chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t";
+    GeneCall geneCall = callSingleRecord(testInfo, "DPYD", record + "0/1/1\n" + record + "0/1", false);
+    assertEquals(List.of(), noteNames(geneCall));
+    assertFalse(callNames(geneCall).isEmpty());
+
+    // a partial reference genotype on chrX is not a valid entry
+    record = "chrX\t154536002\trs1050828\tC\tT\t.\tPASS\t.\tGT\t";
+    for (String gt : List.of("./0", "0|.")) {
+      geneCall = callSingleRecord(testInfo, "G6PD", record + "0/1/1\n" + record + gt, false);
+      assertEquals(List.of("unsupported-genotype"), noteNames(geneCall), gt);
+      assertEquals(List.of(), callNames(geneCall), gt);
+    }
+  }
+
+  /**
+   * Gets the names of the gene's notes, apart from the one about AMP Tier 1 positions (which a single record always
+   * gets).
+   */
+  private static List<String> noteNames(GeneCall geneCall) {
+    return geneCall.getWarnings().stream()
+        .map(MessageAnnotation::getName)
+        .filter(n -> !n.equals("missing-amp1-position"))
+        .toList();
+  }
+
+  /**
    * A haploid sample that matches several alleles gets one haploid candidate per allele, not pairs of them.
    */
   @Test

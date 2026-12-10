@@ -45,8 +45,10 @@ _For reliable diplotype calls, phased data is best_.
 The `Named Allele Matcher` does not currently support structural variants, including gene copy number.
 If structural variants are detected in the VCF data, it will be ignored and a warning will be issued.
 
-If it detects more than the expected number of alleles in the `GT` column of the VCF, only the first two alleles will be
-used and a warning will be issued.  On haploid chromosomes, only the first allele will be used.
+If it detects more than two alleles in the `GT` column of the VCF (e.g. `0/1/1`), the gene will not be called and a
+warning will be issued.  If none of them is a variant (e.g. `0/0/0`), the position will instead be ignored and treated
+as a missing position, and a warning will be issued.  On haploid chromosomes, if there are two alleles only the first
+allele will be used.
 
 
 ### Partial Genotypes
