@@ -314,6 +314,8 @@ The PharmCAT VCF Preprocessor updates the INFO on genetic variants that warrant 
    1. The alternate allele at this position does not match the PharmCAT alternate alleles at this PGx allele defining positions.
 3. `PCATxINDEL`
    1. This position has an unexpected format for INDELs, especially an INDEL with `<*>` (an unspecified ALT allele ) or `.` (absence of alternative alleles). INDELs needs to be represented with a meaningful alternative allele.
+4. `PCATxCONFLICT`
+   1. This position had more than one record, and for at least one sample they could not be combined: the sample has more alternate alleles across them than it has alleles. Such a sample has a genotype with more than two alleles (e.g. `1/1/2`), and PharmCAT will not call the gene for it. The other samples are not affected.
 
 ## Notes
 

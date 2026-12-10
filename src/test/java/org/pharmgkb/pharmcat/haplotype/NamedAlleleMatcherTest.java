@@ -1723,6 +1723,29 @@ public class NamedAlleleMatcherTest {
   }
 
   /**
+   * The PharmCAT preprocessor writes a genotype with more than two alleles, and sets a filter, when it cannot combine
+   * the records for a position.  The filter is for the record, so it says nothing about a sample with a usable
+   * genotype.
+   */
+  @Test
+  void testMoreThanTwoAllelesFromPreprocessor(TestInfo testInfo) throws Exception {
+    String record = "chr1\t97450058\trs3918290\tC\tT\t.\tPCATxCONFLICT\t.\tGT\t";
+    GeneCall geneCall = callSingleRecord(testInfo, "DPYD", record + "1/1/.", false);
+    assertEquals(List.of(), callNames(geneCall));
+    assertEquals(List.of("Cannot call DPYD - found a genotype with more than two alleles at chr1:97450058 " +
+            "(GT=1/1/., from records for the position that the PharmCAT preprocessor could not combine), and only 1 " +
+            "or 2 are supported"),
+        geneCall.getWarnings().stream()
+            .filter(m -> m.getName().equals("unsupported-genotype"))
+            .map(MessageAnnotation::getMessage)
+            .toList());
+
+    geneCall = callSingleRecord(testInfo, "DPYD", record + "0/1", false);
+    assertEquals(List.of(), noteNames(geneCall));
+    assertFalse(callNames(geneCall).isEmpty());
+  }
+
+  /**
    * A valid entry for the same position replaces a genotype with more than two alleles.
    */
   @Test

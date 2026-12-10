@@ -937,6 +937,102 @@ def _is_haploid(gt_field) -> bool:
         return True
 
 
+def _find_conflicting_genotypes(vcf_file: Path, positions: set[tuple[str, str]]) -> dict:
+    """
+    Find the samples whose genotypes cannot be combined when the records for a position are joined: those with more
+    ALT alleles across the records than they have alleles (e.g. "1/1" for one ALT and "0/1" for another).
+
+    :param vcf_file: the (uncompressed) VCF file with a record per ALT allele
+    :param positions: the (chromosome, position) of the positions to check
+    :return: conflicts[(chromosome, position)][sample index] = (number of alleles, [(ALT, number of copies), ...])
+    """
+    samples: list[str] = []
+    # records[(chromosome, position)] = [(ALT, number of copies each sample has), ...]
+    records: dict[tuple[str, str], list[tuple[str, bytes]]] = {}
+    num_alleles: dict[tuple[str, str], bytes] = {}
+    # (number of ALT alleles, number of alleles) of a sample's genotype; there are only a few different genotypes
+    gt_counts: dict[str, tuple[int, int]] = {}
+    with open(vcf_file) as in_f:
+        for line in in_f:
+            if line[0] == '#':
+                if line.startswith('#CHROM'):
+                    samples = line.rstrip('\n').split('\t')[9:]
+                continue
+            chr_pos = tuple(line.split('\t', 2)[0:2])
+            if chr_pos not in positions:
+                continue
+            fields = line.rstrip('\n').split('\t')
+            pos_records = records.setdefault(chr_pos, [])
+            # the same ALT again is a duplicate record, which is not something to combine
+            if any(alt == fields[4] for alt, _ in pos_records):
+                continue
+            genotypes = fields[9:] if fields[8] == 'GT' else [x.split(':', 1)[0] for x in fields[9:]]
+            for x in set(genotypes):
+                if x not in gt_counts:
+                    gt = re.split('[/|]', x)
+                    gt_counts[x] = (sum(a not in ('0', '.') for a in gt), len(gt))
+            pos_records.append((fields[4], bytes(gt_counts[x][0] for x in genotypes)))
+            if chr_pos not in num_alleles:
+                num_alleles[chr_pos] = bytes(gt_counts[x][1] for x in genotypes)
+
+    conflicts = {}
+    for chr_pos, pos_records in records.items():
+        if len(pos_records) < 2:
+            continue
+        totals = map(sum, zip(*[copies for _, copies in pos_records]))
+        pos_conflicts = {i: (n, [(alt, copies[i]) for alt, copies in pos_records if copies[i]])
+                         for i, (total, n) in enumerate(zip(totals, num_alleles[chr_pos])) if total > n}
+        if pos_conflicts:
+            conflicts[chr_pos] = pos_conflicts
+            conflict_samples = [samples[i] for i in pos_conflicts]
+            print(Fore.RED +
+                  '  * WARNING: the records at %s:%s cannot be combined for %d sample%s (%s%s): there are more ALT '
+                  'alleles than the sample has alleles.  All of them will be kept, and PharmCAT will not call the gene.'
+                  % (chr_pos[0], chr_pos[1], len(conflict_samples), '' if len(conflict_samples) == 1 else 's',
+                     ', '.join(conflict_samples[0:5]), ', ...' if len(conflict_samples) > 5 else '') +
+                  Style.RESET_ALL)
+    return conflicts
+
+
+def _write_conflicting_genotypes(vcf_file: Path, conflicts: dict, output_file: Path) -> Path:
+    """
+    Replace the genotypes of samples that could not be combined (see _find_conflicting_genotypes) with every ALT allele
+    in the input (e.g. "1/1/2"), because the joined genotype has dropped some of them.
+    PharmCAT does not call a gene that has a genotype with more than two alleles, so the genotype is filled up to that
+    with missing alleles if need be (e.g. "1/2/." for a haploid sample).
+
+    :param vcf_file: the bgzipped VCF file with joined records
+    :param conflicts: the result of _find_conflicting_genotypes
+    :param output_file: the (uncompressed) VCF file to write to
+    :return: the bgzipped output file
+    """
+    with gzip.open(vcf_file, mode='rt', encoding='utf-8') as in_f, open(output_file, 'w') as out_f:
+        for line in in_f:
+            if line[0] != '#':
+                pos_conflicts = conflicts.get(tuple(line.split('\t', 2)[0:2]))
+                if pos_conflicts:
+                    fields = line.rstrip('\n').split('\t')
+                    alts = fields[4].split(',')
+                    # tells PharmCAT where the genotypes with more than two alleles come from
+                    if fields[6] in ('.', 'PASS'):
+                        fields[6] = 'PCATxCONFLICT'
+                    elif 'PCATxCONFLICT' not in fields[6].split(';'):
+                        fields[6] += ';PCATxCONFLICT'
+                    for i, (num_alleles, alt_copies) in pos_conflicts.items():
+                        # SNPs and INDELs are not joined, so a record may only have some of the ALT alleles
+                        alleles = [str(alts.index(alt) + 1) for alt, copies in alt_copies if alt in alts
+                                   for _ in range(copies)]
+                        if alleles:
+                            # PharmCAT only refuses a genotype with more than two alleles
+                            alleles += ['.'] * (max(num_alleles, 2) + 1 - len(alleles))
+                            sample_fields = fields[9 + i].split(':')
+                            sample_fields[0] = '/'.join(alleles)
+                            fields[9 + i] = ':'.join(sample_fields)
+                    line = '\t'.join(fields) + '\n'
+            out_f.write(line)
+    return bgzip_vcf(output_file)
+
+
 def _get_chrx_haploid_samples(vcf_file: Path, n_sample: int) -> list[bool]:
     """
     Determine which samples have a single copy of chrX.
@@ -1051,6 +1147,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         input_pos_phased = {}  # phasing status of positions
         # whether each sample's genotype is haploid (1) or not (0), for positions on chrX
         input_pos_chrx_haploid = {}
+        # positions with more than one record in the input VCF
+        split_pos = set()
         # this dictionary saves genetic variants concurrent at PGx positions
         dict_non_pgx_records = {}
         if verbose:
@@ -1079,6 +1177,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                         out_f.write('##FILTER=<ID=PCATxALT,Description="Alternate alleles do not match PharmCAT '
                                     'alternate alleles">\n')
                         out_f.write('##FILTER=<ID=PCATxINDEL,Description="Unexpected format for INDELs">\n')
+                        out_f.write('##FILTER=<ID=PCATxCONFLICT,Description="Records for the position cannot be '
+                                    'combined for every sample">\n')
                         out_f.write(line)
                         # get the number of samples
                         line = line.rstrip('\n')
@@ -1159,6 +1259,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                     if input_chr_pos[0] == 'chrX':
                                         input_pos_chrx_haploid[input_chr_pos] = bytes(_is_haploid(x)
                                                                                        for x in fields[9:])
+                                else:
+                                    split_pos.add(input_chr_pos)
 
                                 # update id
                                 fields[2] = updated_id
@@ -1206,6 +1308,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                     if input_chr_pos[0] == 'chrX':
                                         input_pos_chrx_haploid[input_chr_pos] = bytes(_is_haploid(x)
                                                                                        for x in fields[9:])
+                                else:
+                                    split_pos.add(input_chr_pos)
                                 # update info
                                 fields[7] = updated_info
                                 # write to output
@@ -1276,6 +1380,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                     else:
                         continue
 
+        # look for samples whose genotypes cannot be combined when the records for a position are joined
+        conflicting_genotypes = _find_conflicting_genotypes(updated_pgx_pos_vcf, split_pos) if split_pos else {}
+
         # sort vcf
         if verbose:
             print('  * Sorting by chromosomal location...')
@@ -1290,6 +1397,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         normed_bgz: Path = tmp_dir / (output_basename + '.normed.vcf.bgz')
         run([common.BCFTOOLS_PATH, 'norm', '--no-version', '-m+', '-c', 'ws', '-f', str(reference_fasta), '-Oz',
              '-o', str(normed_bgz), str(sorted_bgz)])
+        if conflicting_genotypes:
+            normed_bgz = _write_conflicting_genotypes(normed_bgz, conflicting_genotypes,
+                                                      tmp_dir / (output_basename + '.conflicts.vcf'))
 
         filtered_bgz: Path = output_dir / (output_basename + '.multiallelic.vcf.bgz')
 

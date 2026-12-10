@@ -201,6 +201,31 @@ class VcfReaderTest {
       expectedUnsupported.put(chr + ":102", "1|1|0");
     }
     assertEquals(expectedUnsupported, reader.getUnsupportedGenotypes());
+    assertFalse(reader.isFromUncombinedRecords("chr1:101"));
+  }
+
+  @Test
+  void testUncombinedRecords(TestInfo testInfo) throws Exception {
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("uncombined.vcf");
+    Files.writeString(vcfFile, """
+        ##fileformat=VCFv4.2
+        ##FILTER=<ID=PCATxCONFLICT,Description="Records for the position cannot be combined for every sample">
+        ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1
+        chr1\t100\t.\tC\tT,G\t.\tPCATxCONFLICT\t.\tGT\t1/1/2
+        chr1\t200\t.\tC\tT,G\t.\tPCATxCONFLICT\t.\tGT\t1/2
+        """);
+    VcfReader reader = new VcfReader(vcfFile);
+
+    assertEquals(Map.of("chr1:100", "1/1/2"), reader.getUnsupportedGenotypes());
+    assertTrue(reader.isFromUncombinedRecords("chr1:100"));
+    assertEquals(List.of("PharmCAT preprocessor could not combine the records for this position (filter " +
+            "PCATxCONFLICT): the sample has more ALT alleles than it has alleles (GT=1/1/2).  Its gene will not be " +
+            "called."),
+        List.copyOf(reader.getWarnings().get("chr1:100")));
+    // the filter is for the record: this sample's genotype is fine
+    assertEquals(List.of("chr1:200"), List.copyOf(reader.getAlleleMap().keySet()));
+    assertEquals(List.of(), List.copyOf(reader.getWarnings().get("chr1:200")));
   }
 
   @Test

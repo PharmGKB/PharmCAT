@@ -230,7 +230,9 @@ public class NamedAlleleMatcher {
   private boolean hasUnsupportedGenotypes(VcfReader vcfReader, String gene, ResultBuilder resultBuilder) {
     List<String> unsupported = vcfReader.getUnsupportedGenotypes().entrySet().stream()
         .filter(e -> gene.equals(m_definitionReader.getLocationsByGene().get(e.getKey())))
-        .map(e -> e.getKey() + " (GT=" + e.getValue() + ")")
+        .map(e -> e.getKey() + " (GT=" + e.getValue() +
+            (vcfReader.isFromUncombinedRecords(e.getKey())
+                ? ", from records for the position that the PharmCAT preprocessor could not combine)" : ")"))
         .toList();
     if (unsupported.isEmpty()) {
       return false;

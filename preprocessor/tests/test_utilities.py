@@ -717,6 +717,43 @@ def test_get_chrx_haploid_samples():
             utils._get_chrx_haploid_samples(bgz_file, len(samples))
 
 
+def test_write_conflicting_genotypes_existing_filter():
+    """
+    The PCATxCONFLICT filter is added to the filters a record has, and is not added again to a record that already
+    has it (a VCF that has been through the preprocessor before).
+    """
+    header = ('##fileformat=VCFv4.2\n'
+              '##contig=<ID=chr2>\n'
+              '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+              '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tCONFLICT\n')
+    # existing FILTER -> expected FILTER
+    filters = [
+        ('.', 'PCATxCONFLICT'),
+        ('PASS', 'PCATxCONFLICT'),
+        ('PCATxCONFLICT', 'PCATxCONFLICT'),
+        ('q10;PCATxCONFLICT', 'q10;PCATxCONFLICT'),
+        ('PCATxCONFLICT;q10', 'PCATxCONFLICT;q10'),
+        ('q10', 'q10;PCATxCONFLICT'),
+        # a filter that only has the name in it is a different filter
+        ('xPCATxCONFLICTx', 'xPCATxCONFLICTx;PCATxCONFLICT'),
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        vcf_file = Path(td) / 'joined.vcf'
+        conflicts = {}
+        with open(vcf_file, 'w') as f:
+            f.write(header)
+            for i, (existing, _) in enumerate(filters):
+                pos = str(100 * (i + 1))
+                f.write('chr2\t%s\t.\tC\tT,G\t.\t%s\t.\tGT\t1/1\n' % (pos, existing))
+                conflicts[('chr2', pos)] = {0: (2, [('T', 2), ('G', 1)])}
+        bgz_file = utils.bgzip_vcf(vcf_file)
+
+        fixed = utils._write_conflicting_genotypes(bgz_file, conflicts, Path(td) / 'fixed.vcf')
+        lines = [x.split('\t') for x in helpers.read_vcf(fixed, bgzipped=True).split('\n') if x.startswith('chr')]
+        assert [x[6] for x in lines] == [expected for _, expected in filters]
+        assert [x[9] for x in lines] == ['1/1/2'] * len(filters)
+
+
 def test_bcftools_norm_join_missing():
     """
     Pins how "bcftools norm -m+" joins genotypes when records for one position are combined, which

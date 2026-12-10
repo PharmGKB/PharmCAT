@@ -59,6 +59,7 @@ This is the header you will need for the VCF file.
 ##FILTER=<ID=PCATxREF,Description="Reference allele does not match PharmCAT reference alleles">
 ##FILTER=<ID=PCATxALT,Description="Alternate alleles do not match PharmCAT alternate alleles">
 ##FILTER=<ID=PCATxINDEL,Description="Unexpected format for INDELs">
+##FILTER=<ID=PCATxCONFLICT,Description="Records for the position cannot be combined for every sample">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	Sample_1
 ```
 
@@ -117,6 +118,25 @@ chr2	233760233	rs3064744	C	CATAT	.	PASS	.	GT	0/1
 Normalized:
 ```
 chr2	233760233	rs3064744	CAT	CATAT,CATATAT,C	.	PASS	.	GT	1/2
+```
+
+### Records that cannot be combined
+
+If a sample has more alternate alleles across the records for a position than it has alleles, its genotypes cannot be
+combined into one.  All of its alternate alleles are kept, the VCF Preprocessor prints a warning, and PharmCAT will not
+call the gene for that sample.  The genotype always has more than two alleles: a sample with a single copy of chrX and
+two alternate alleles gets `1/2/.`.  The record gets the `PCATxCONFLICT` filter, which tells PharmCAT where these
+genotypes come from; it says nothing about the other samples in the record.
+
+Alternate format:
+```
+chr6	18130687	rs1142345	T	C	.	PASS	.	GT	1/1
+chr6	18130687	rs1142345	T	G	.	PASS	.	GT	0/1
+```
+
+Normalized:
+```
+chr6	18130687	rs1142345	T	C,G	.	PCATxCONFLICT	.	GT	1/1/2
 ```
 
 ### Prioritizing pharmacogenetic variant(s) over non-pharmacogenetic ones at a multiallelic locus

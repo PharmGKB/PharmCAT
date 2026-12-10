@@ -268,6 +268,50 @@ def test_240_split():
     _test_240('240.split.vcf', '240.split.preprocessed.vcf')
 
 
+def test_split_records_that_cannot_be_combined():
+    """
+    A multi-allelic position split over two records, with samples that have more ALT alleles across the records than
+    they have alleles.  All of their ALT alleles must be kept (PharmCAT does not call a gene with a genotype like
+    this), and the other samples must be combined as usual.
+    """
+    reference_fasta: Path = helpers.get_reference_fasta(helpers.pharmcat_positions_file)
+    pgx_regions = get_pgx_regions(helpers.pharmcat_positions_file)
+    samples = ['FOUR', 'THREE', 'OK', 'THREE_2', 'HALF_MISSING_OK', 'HOM_OK', 'HALF_MISSING', 'PHASED']
+    records = [
+        ['chr6', '18130687', 'T', 'C', '1/1', '0/1', '1/0', '1/1', './1', '0/0', './1', '1|1'],
+        ['chr6', '18130687', 'T', 'G', '1/1', '1/1', '0/1', '0/1', '0/1', '1|1', '1/1', '1|0'],
+        # haploid and diploid samples on chrX
+        ['chrX', '154532269', 'C', 'A', '1', '1/1', '1', '0/1', '0', '.', '0/0', '0/0'],
+        ['chrX', '154532269', 'C', 'G', '1', '1/1', '0', '1/0', '0', '1', '0/0', '0/0'],
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        tmp_dir = Path(td)
+        tmp_vcf = tmp_dir / 'conflict.vcf'
+        with open(tmp_vcf, 'w') as f:
+            f.write('##fileformat=VCFv4.2\n')
+            f.write('##contig=<ID=chr6>\n##contig=<ID=chrX>\n')
+            f.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
+            f.write('#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t' + '\t'.join(samples) + '\n')
+            for r in records:
+                f.write('\t'.join(r[0:2] + ['.'] + r[2:4] + ['.', 'PASS', '.', 'GT'] + r[4:]) + '\n')
+
+        basename = 'conflict'
+        preprocess(helpers.pharmcat_positions_file, reference_fasta, pgx_regions, False,
+                   [tmp_vcf], None, basename, tmp_dir, basename)
+
+        result = {}
+        for line in helpers.read_vcf(tmp_dir / (basename + '.preprocessed.vcf.bgz'), bgzipped=True).split('\n'):
+            if line.startswith('chr'):
+                fields = line.split('\t')
+                result[(fields[0], fields[1], fields[4])] = fields[9:]
+                assert fields[6] == 'PCATxCONFLICT'
+        assert result == {
+            ('chr6', '18130687', 'C,G'): ['1/1/2/2', '1/2/2', '1/2', '1/1/2', '2/1', '2/2', '1/2/2', '1/1/2'],
+            # always more than two alleles, which is what PharmCAT will not call
+            ('chrX', '154532269', 'A,G'): ['1/2/.', '1/1/2/2', '1', '2/1', '0', '2', '0/0', '0/0'],
+        }
+
+
 def test_reference_fill_keeps_chrx_ploidy():
     """
     A sample whose chrX genotypes are all haploid must stay haploid when absent and unspecified positions are filled in

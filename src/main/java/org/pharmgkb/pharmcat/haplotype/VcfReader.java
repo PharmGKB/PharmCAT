@@ -57,6 +57,7 @@ public class VcfReader implements VcfLineParser {
   private static final String sf_filterCodeRef = "PCATxREF";
   private static final String sf_filterCodeAlt = "PCATxALT";
   private static final String sf_filterCodeIndel = "PCATxINDEL";
+  private static final String sf_filterCodeConflict = "PCATxCONFLICT";
   private final @Nullable ImmutableMap<String, VariantLocus> m_locationsOfInterest;
   private final @Nullable ImmutableMap<String, String> m_locationsByGene;
   private final boolean m_findCombinations;
@@ -73,6 +74,7 @@ public class VcfReader implements VcfLineParser {
   private final Set<String> m_discardedPositions = new HashSet<>();
   // <chr:position, GT>
   private final SortedMap<String, String> m_unsupportedGenotypes = new TreeMap<>(ChromosomePositionComparator.getComparator());
+  private final Set<String> m_uncombinedPositions = new HashSet<>();
 
 
   /**
@@ -175,6 +177,15 @@ public class VcfReader implements VcfLineParser {
    */
   public SortedMap<String, String> getUnsupportedGenotypes() {
     return m_unsupportedGenotypes;
+  }
+
+
+  /**
+   * Checks if the unsupported genotype at {@code chrPos} (see {@link #getUnsupportedGenotypes()}) is from records that
+   * the PharmCAT VCF Preprocessor could not combine.
+   */
+  public boolean isFromUncombinedRecords(String chrPos) {
+    return m_uncombinedPositions.contains(chrPos);
   }
 
 
@@ -408,7 +419,15 @@ public class VcfReader implements VcfLineParser {
       if (gtNonMissing.stream().allMatch(g -> g == 0)) {
         addWarning(chrPos, "Ignoring: " + msg + "  Since it's reference, treating this as a missing position.");
       } else {
-        addWarning(chrPos, msg + "  Its gene will not be called.");
+        if (position.getFilters().contains(sf_filterCodeConflict)) {
+          addWarning(chrPos, "PharmCAT preprocessor could not combine the records for this position (filter " +
+              sf_filterCodeConflict + "): the sample has more ALT alleles than it has alleles (GT=" + gt +
+              getGeneForWarning(chrPos) + ").  Its gene will not be called.");
+          m_uncombinedPositions.add(chrPos);
+        } else {
+          addWarning(chrPos, msg + "  Its gene will not be called.");
+          m_uncombinedPositions.remove(chrPos);
+        }
         m_unsupportedGenotypes.put(chrPos, gt);
       }
       m_discardedPositions.add(chrPos);
