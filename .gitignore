@@ -39,6 +39,8 @@ venv/
 /build/
 
 # PharmCAT specific
+# agent design specs are per-session working files, never committed
+/.agents/docs/spec/
 /docs/assets/
 /out/
 /testVcf/

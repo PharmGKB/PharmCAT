@@ -78,3 +78,36 @@ Never modify these files:
   unrelated work.
 - The `Makefile` includes commands that clean and regenerate test data/results. Use those only when the task requires
   that workflow.
+
+## Other documents
+
+`.agents/docs/` holds guidance for agents, not for users or contributors (that is `docs/`, the published site).
+
+**Read `.agents/docs/tooling-traps.md` before anything else in a session.** It lists silent failures of commands used
+in almost every task (`rg` skipping `.agents/`, exit statuses lost through a pipe). Claude Code loads it automatically
+through `CLAUDE.md`; other agents have to open it.
+
+A trap earns an entry in these docs only if it produced a *silent* wrong result (a wrong answer that looked right) and
+has no cheap fix in code. A loud failure teaches itself. A trap with a cheap fix in code (a guard clause, a check in
+the build, a test) should become that fix, and its doc entry should then go. Store knowledge as the current state, not
+as a changelog, and don't repeat a rule that another doc already holds; point to it.
+
+- Read `.agents/docs/testing.md` before running a full suite or writing or changing a test, Java or preprocessor — how
+  to read a run's result, the `TestVcfBuilder` trap, and how to avoid testing the wrong copy of `pcat`.
+- Read `.agents/docs/preprocessor.md` before running the preprocessor from the repo or changing how it joins records —
+  without the right flags it downloads the reference genome into `preprocessor/`, and it consumes its input file.
+- Read `.agents/docs/manual-verification.md` before checking behavior with a real PharmCAT run on a hand-made VCF.
+- Read `.agents/docs/performance.md` before changing the matcher's matching path or per-record/per-sample preprocessor
+  work, or measuring either.
+- Read `.agents/docs/repo-hygiene.md` before running a `make` target, staging, committing, rewriting history, or
+  writing a commit message that references a GitHub issue.
+- Read `.agents/docs/codebase-notes.md` before changing a model class in `definition.model`, `haplotype` or
+  `haplotype.model` — Gson deserialization bypasses constructors.
+- Read `.agents/docs/investigating.md` before acting on a finding from a review (Codex, subagent, another model) or
+  reporting a suspected defect.
+- Read `.agents/docs/dispatching-subagents.md` before dispatching any subagent — what to name as off-limits, and why
+  two Gradle runs in one checkout corrupt each other's results.
+- Read `.agents/docs/beads-conventions.md` before creating or updating a bead, or writing a bead id anywhere — ids
+  stay out of tracked text, and SHAs stay out of beads.
+- Read `.agents/docs/design-conventions.md` before writing a design spec, proposing a change to what PharmCAT writes,
+  or writing something for the curators.
