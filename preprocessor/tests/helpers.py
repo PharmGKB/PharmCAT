@@ -1,6 +1,7 @@
 import gzip
 import hashlib
 import os
+import re
 import shutil
 import urllib.request
 from pathlib import Path
@@ -132,12 +133,17 @@ def compare_vcf_files(expected: Path, tmp_dir: Path, basename: str, sample: str 
         # print(f'EXPECTED: {expected_line}')
         # print(f'  ACTUAL: {actual_line}')
         for i, col in enumerate(columns):
-            # compare the ALT alleles
-            if i == 4 and set(actual_fields[3]) != set(expected_fields[3]):
-                assert False, f'Line {line_num}: mismatch in {col} column\nexpected: {expected_fields[3]}\n  actual: {actual_fields[3]}'
+            # compare the IDs as a set: the order of joined IDs is not fixed
+            if i == 2 and set(actual_fields[2].split(';')) != set(expected_fields[2].split(';')):
+                assert False, f'Line {line_num}: mismatch in {col} column\nexpected: {expected_fields[i]}\n  actual: {actual_fields[i]}'
+            # compare the ALT alleles: their order only matters if a genotype points at one of them
+            if i == 4 and actual_fields[4] != expected_fields[4]:
+                no_alt = all(a in ('0', '.') for gt in actual_fields[9:] for a in re.split('[/|]', gt.split(':', 1)[0]))
+                if not no_alt or sorted(actual_fields[4].split(',')) != sorted(expected_fields[4].split(',')):
+                    assert False, f'Line {line_num}: mismatch in {col} column\nexpected: {expected_fields[i]}\n  actual: {actual_fields[i]}'
             # compare genotypes
             if i == 9 and actual_fields[9:] != expected_fields[9:]:
                 assert False, f'Line {line_num}: mismatch in {col} column\nexpected: {expected_fields[9:]}\n  actual: {actual_fields[9:]}'
             # compare the rest
-            if actual_line[i] != expected_line[i]:
+            if i not in (2, 4, 9) and actual_fields[i] != expected_fields[i]:
                 assert False, f'Line {line_num}: mismatch in {col} column\nexpected: {expected_fields[i]}\n  actual: {actual_fields[i]}'
