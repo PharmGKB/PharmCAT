@@ -190,7 +190,7 @@ and recommendations from CPIC, DPWG and the FDA. If the latest version of PharmC
 it may not be the most accurate or complete version.
 
 
-### Why does PharmCAT output have genetic variants that are not listed in the pharmcat_position.vcf?
+### Why does PharmCAT output have genetic variants that are not listed in the pharmcat_positions.vcf?
 
 Some PGx allele-defining positions are multiallelic and can harbor other genetic variants.
 PharmCAT and the VCF Preprocessor are designed not to alter any info in the input VCF file.

@@ -226,7 +226,7 @@ If you have access to the raw sequencing data, you can
 * use bcftools to merge a gVCF with pharmcat_positions.vcf to force the representation of INDELs before
 any downstream file normalization. Again, please note that PharmCAT expects high-quality VCF as the input:
 ```shell
-# bcftools merge -m both <input_vcf.gz> pharmcat_position.vcf.bgz | bcftools view -s ^PharmCAT -Oz -o <output.vcf.gz>
+# bcftools merge -m both <input_vcf.gz> pharmcat_positions.vcf.bgz | bcftools view -s ^PharmCAT -Oz -o <output.vcf.gz>
 ```
 
 We thank the PharmCAT users who reported the issue and shared solutions in the [original GitHub issue](https://github.com/PharmGKB/PharmCAT/issues/128).
