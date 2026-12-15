@@ -684,8 +684,10 @@ public class VcfReader implements VcfLineParser {
    * Preprocessor combines them:
    * <ul>
    *   <li>A record given more than once (same REF and ALT) is used once if the genotypes are the same: they have the
-   *   same alleles, and if both are phased, in the same order.  If they are not the same, the gene is not called if
-   *   either has an ALT allele, and the position is missing if not.</li>
+   *   same alleles, and if both are phased, in the same order.  If the first copy was discarded for something other
+   *   than its genotype (e.g. the AD check), a later copy is read; the preprocessor keeps the first.  If the
+   *   genotypes are not the same, the gene is not called if either has an ALT allele, and the position is missing if
+   *   not.</li>
    *   <li>Records for different ALT alleles can only be combined by the preprocessor, so the gene is not called.
    *   This is only for records of the same type: bcftools does not join a SNP record with an INDEL record, so the
    *   preprocessor's output can have both, and the first one is used.</li>
@@ -745,6 +747,10 @@ public class VcfReader implements VcfLineParser {
       return false;
     }
     if (isSameGenotype(first.gt(), gt)) {
+      if (!hasValidEntry) {
+        // the first copy was discarded (e.g. by the AD check), so this one is read
+        return true;
+      }
       addWarning(chrPos, "Duplicate entry found in VCF with the same genotype (GT=" + gt + "); using it once.");
       return false;
     }

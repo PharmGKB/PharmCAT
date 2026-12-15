@@ -183,6 +183,32 @@ class VcfReaderTest {
   }
 
   /**
+   * A record given more than once with the same genotype is read from a later copy if the first copy was discarded
+   * for something other than its genotype (here, the AD check).
+   */
+  @Test
+  void testDuplicateAfterDiscardedCopy(TestInfo testInfo) throws Exception {
+    String vcf = "##fileformat=VCFv4.2\n" +
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n" +
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths\">\n" +
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n" +
+        "chr1\t100\t.\tC\tT\t.\tPASS\t.\tGT:AD\t0/1:20,0\n" +
+        "chr1\t100\t.\tC\tT\t.\tPASS\t.\tGT:AD\t0/1:12,8\n";
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("duplicates.vcf");
+    Files.writeString(vcfFile, vcf);
+    VcfReader reader = new VcfReader(vcfFile);
+
+    assertTrue(reader.getAlleleMap().containsKey("chr1:100"));
+    assertEquals("C/T", reader.getAlleleMap().get("chr1:100").getVcfCall());
+    assertFalse(reader.getConflictingRecords().containsKey("chr1:100"));
+    assertEquals(List.of(
+            "Discarding genotype at this position because GT field indicates heterozygous (0/1) but AD field " +
+                "indicates homozygous (20,0)",
+            "Duplicate entry found in VCF; this entry trumps previous invalid entry."),
+        List.copyOf(reader.getWarnings().get("chr1:100")));
+  }
+
+  /**
    * A genotype with more than two alleles is not supported: the position is treated as missing.
    */
   @Test
