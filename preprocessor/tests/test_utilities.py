@@ -740,7 +740,7 @@ def test_fix_joined_genotypes_in_separate_records():
         # (number of alleles, [(ALT, number of copies), ...]) by sample
         conflicts = {('chr2', '100'): {0: (2, [('T', 2), ('C', 1)]), 2: (1, [('T', 1), ('C', 1)])}}
         phasing = {('chr2', '100'): {3: True}}
-        fixed = utils._fix_joined_genotypes(bgz_file, conflicts, phasing, Path(td) / 'fixed.vcf')
+        fixed = utils._fix_joined_genotypes(bgz_file, conflicts, phasing, {}, Path(td) / 'fixed.vcf')
         lines = [x for x in helpers.read_vcf(fixed, bgzipped=True).split('\n') if x.startswith('chr')]
         assert lines == [
             'chr2\t100\t.\tC\tT,G\t.\tPCATxCONFLICT\t.\tGT:DP\t1/1/.:9\t0/2:8\t1/./.:7\t0|1:6',
@@ -780,7 +780,7 @@ def test_fix_joined_genotypes_existing_filter():
                 conflicts[('chr2', pos)] = {0: (2, [('T', 2), ('G', 1)])}
         bgz_file = utils.bgzip_vcf(vcf_file)
 
-        fixed = utils._fix_joined_genotypes(bgz_file, conflicts, {}, Path(td) / 'fixed.vcf')
+        fixed = utils._fix_joined_genotypes(bgz_file, conflicts, {}, {}, Path(td) / 'fixed.vcf')
         lines = [x.split('\t') for x in helpers.read_vcf(fixed, bgzipped=True).split('\n') if x.startswith('chr')]
         assert [x[6] for x in lines] == [expected for _, expected in filters]
         assert [x[9] for x in lines] == ['1/1/2'] * len(filters)

@@ -315,7 +315,7 @@ The PharmCAT VCF Preprocessor updates the INFO on genetic variants that warrant 
 3. `PCATxINDEL`
    1. This position has an unexpected format for INDELs, especially an INDEL with `<*>` (an unspecified ALT allele ) or `.` (absence of alternative alleles). INDELs needs to be represented with a meaningful alternative allele.
 4. `PCATxCONFLICT`
-   1. This position had more than one record, and for at least one sample they could not be combined: the sample has more alternate alleles across them than it has alleles. Such a sample has a genotype with more than two alleles (e.g. `1/1/2`), and PharmCAT will not call the gene for it. The other samples are not affected.
+   1. This position had more than one record, and for at least one sample they could not be combined: the sample has more alternate alleles across them than it has alleles, or its genotypes in them do not have the same number of alleles (e.g. `0` and `0/1`). Such a sample has a genotype with more than two alleles (e.g. `1/1/2` or `2/./.`), and PharmCAT will not call the gene for it. If the sample has no alternate allele (e.g. `0` and `0/0`) it gets `0/./.`, and PharmCAT takes the position as missing. The other samples are not affected. See [Records that cannot be combined](/using/Variant-Normalization#records-that-cannot-be-combined).
 
 ## Notes
 
@@ -341,7 +341,7 @@ PharmCAT expects a single record for each PGx position that lists all the ALT al
 preprocessor adds a record for each ALT allele that is absent and then uses `bcftools norm -m+` to join the records
 for that position into one.
 
-The genotypes in the records the preprocessor adds are missing (`./.`), not reference (`0/0`). This relies on how
+The genotypes in the records the preprocessor adds are missing (such as `./.`), not reference (such as `0/0`). This relies on how
 bcftools joins genotypes: a called allele, including a reference allele, replaces a missing one. Your genotypes
 therefore come through the join unchanged, apart from the ALT allele index:
 
@@ -356,9 +356,15 @@ In particular, a missing genotype in your VCF stays missing. It only becomes ref
 `--unspecified-to-ref` or `--missing-to-ref`.
 
 Each sample keeps its own phasing: the genotypes that are added are phased (`.|.`) for a sample that is phased at that
-position in your VCF. If your VCF has more than one record for a position and a sample is phased in one and unphased
+position in your VCF. A genotype with a single allele (e.g. `1`) also stays as it is: what is added for that sample
+is a single `.`. If your VCF has more than one record for a position and a sample is phased in one and unphased
 in another, the result is only phased if the sample is phased in every record in which it has an ALT allele. If it has
 no ALT allele in any of them, the result is only phased if it is phased in every record in which it has a genotype.
+
+Each sample also keeps its number of alleles. If your VCF has more than one record for a position, a missing genotype
+has no say in that: a sample with `./.` in one record and `1` in another gets a genotype with a single allele. A
+sample whose called genotypes do not have the same number of alleles (e.g. `0` in one record and `0/1` in another)
+cannot be combined; see [Records that cannot be combined](/using/Variant-Normalization#records-that-cannot-be-combined).
 
 bcftools has joined genotypes this way since version 1.21, which is why that is the minimum version the preprocessor
 supports. Older versions join genotypes differently. This behavior is not described in the bcftools documentation, so

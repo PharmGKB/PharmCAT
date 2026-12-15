@@ -312,9 +312,11 @@ def test_split_records_that_cannot_be_combined():
         }
 
 
-def _preprocess_records(samples: list[str], records: list[list[str]], expected_filter: str = 'PASS') -> dict:
+def _preprocess_records(samples: list[str], records: list[list[str]], expected_filter: str = 'PASS',
+                        fmt: str = 'GT') -> dict:
     """
-    Preprocess a VCF with these records (chromosome, position, REF, ALT, then a genotype per sample).
+    Preprocess a VCF with these records (chromosome, position, REF, ALT, then a genotype per sample, in the format
+    given).
     Returns the genotypes in the result, by (chromosome, position, ALT).
     """
     reference_fasta: Path = helpers.get_reference_fasta(helpers.pharmcat_positions_file)
@@ -327,9 +329,10 @@ def _preprocess_records(samples: list[str], records: list[list[str]], expected_f
             for contig in dict.fromkeys(r[0] for r in records):
                 f.write('##contig=<ID=%s>\n' % contig)
             f.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
+            f.write('##FORMAT=<ID=PGT,Number=1,Type=String,Description="Phased genotype">\n')
             f.write('#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t' + '\t'.join(samples) + '\n')
             for r in records:
-                f.write('\t'.join(r[0:2] + ['.'] + r[2:4] + ['.', 'PASS', '.', 'GT'] + r[4:]) + '\n')
+                f.write('\t'.join(r[0:2] + ['.'] + r[2:4] + ['.', 'PASS', '.', fmt] + r[4:]) + '\n')
 
         basename = 'records'
         preprocess(helpers.pharmcat_positions_file, reference_fasta, pgx_regions, False,
@@ -422,6 +425,99 @@ def test_added_alt_keeps_phasing():
     assert _preprocess_records(['PHASED', 'UNPHASED', 'MISSING', 'PHASED_MISSING'],
                                [['chr19', '38451842', 'C', 'T', '0|1', '0/1', './.', '.|.']]) == {
         ('chr19', '38451842', 'A,G,T'): ['0|3', '0/3', './.', '.|.']
+    }
+
+
+def test_added_alt_keeps_ploidy():
+    """
+    When the ALT alleles of a position that are not in the input are filled in, a genotype with a single allele must
+    stay as written on any chromosome, not gain a missing second allele (the ALT that is filled in sorts before the
+    one in the input).
+    """
+    samples = ['REF', 'ALT', 'MISSING', 'UNPHASED', 'PHASED']
+    assert _preprocess_records(samples, [['chr19', '38451842', 'C', 'T', '0', '1', '.', '0/1', '0|1']]) == {
+        ('chr19', '38451842', 'A,G,T'): ['0', '3', '.', '0/3', '0|3']
+    }
+    assert _preprocess_records(samples, [['chr6', '18130687', 'T', 'G', '0', '1', '.', '0/1', '0|1']]) == {
+        ('chr6', '18130687', 'C,G'): ['0', '2', '.', '0/2', '0|2']
+    }
+    # only the genotype counts, not a separator in another field
+    assert _preprocess_records(samples, [['chr19', '38451842', 'C', 'T', '0:0|1', '1:0|1', '.:.', '0/1:0|1', '0|1:.']],
+                               fmt='GT:PGT') == {
+        ('chr19', '38451842', 'A,G,T'): ['0', '3', '.', '0/3', '0|3']
+    }
+
+
+def test_added_alt_does_not_depend_on_record_order():
+    """
+    When a position has more than one record and a sample's genotypes in them do not have the same number of alleles,
+    filling in the ALT alleles that are not in the input must not change how the records are joined: the result is the
+    same whichever record comes first, and the same as at a position where nothing is filled in.  This is about
+    samples that are missing in every record; the others are covered by test_split_records_ploidy.
+    """
+    samples = ['TWO_THEN_ONE', 'ONE_THEN_TWO']
+    first = ['./.', '.']
+    second = ['.', './.']
+    # the ALT that is filled in (A) sorts before the ones in the input
+    expected = {('chr19', '38451842', 'A,G,T'): ['./.', '.']}
+    assert _preprocess_records(samples, [['chr19', '38451842', 'C', 'G'] + first,
+                                         ['chr19', '38451842', 'C', 'T'] + second]) == expected
+    assert _preprocess_records(samples, [['chr19', '38451842', 'C', 'T'] + second,
+                                         ['chr19', '38451842', 'C', 'G'] + first]) == expected
+    # nothing is filled in
+    assert _preprocess_records(samples, [['chr6', '18130687', 'T', 'C'] + first,
+                                         ['chr6', '18130687', 'T', 'G'] + second]) == {
+        ('chr6', '18130687', 'C,G'): ['./.', '.']
+    }
+
+
+def test_split_records_ploidy():
+    """
+    When a position has more than one record, a missing genotype has no say in how many alleles a sample has: the
+    result has as many as the sample's called genotypes, whichever ALT comes first.  A sample whose called genotypes
+    do not have the same number of alleles cannot be combined.
+    """
+    # genotype for the first ALT, for the second ALT, expected
+    cases = [
+        ['./.', '1', '2'],
+        ['1', './.', '1'],
+        ['.|.', '1', '2'],
+        ['.', '0/1', '0/2'],
+        ['0/1', '.', '0/1'],
+        ['.', '0|1', '0|2'],
+        ['0', '1', '2'],
+        ['0/0', '0/1', '0/2'],
+    ]
+    samples = ['S%d' % i for i in range(len(cases))]
+    for chrom, pos, ref, alts, joined in [('chr6', '18130687', 'T', ['C', 'G'], 'C,G'),
+                                          ('chrX', '154532258', 'G', ['A', 'T'], 'A,T')]:
+        records = [[chrom, pos, ref, alt] + [c[i] for c in cases] for i, alt in enumerate(alts)]
+        assert _preprocess_records(samples, records) == {(chrom, pos, joined): [c[2] for c in cases]}
+        assert _preprocess_records(samples, records[::-1]) == {(chrom, pos, joined): [c[2] for c in cases]}
+
+    # an ALT that is filled in (A) sorts before the ones in the input
+    records = [['chr19', '38451842', 'C', alt] + [c[i] for c in cases] for i, alt in enumerate(['G', 'T'])]
+    expected = {('chr19', '38451842', 'A,G,T'): [c[2].replace('2', '3').replace('1', '2') for c in cases]}
+    assert _preprocess_records(samples, records) == expected
+    assert _preprocess_records(samples, records[::-1]) == expected
+
+    # called genotypes that do not have the same number of alleles
+    cases = [
+        ['0', '0/1', '2/./.'],
+        ['0/1', '0', '1/./.'],
+        ['1', '0/0', '1/./.'],
+        ['1', '1/1', '1/2/2'],
+        ['1', '0|1', '1/2/.'],
+        # no ALT allele: PharmCAT takes the position as missing
+        ['0', '0/0', '0/./.'],
+        # not affected
+        ['0/1', '0/0', '0/1'],
+        ['./.', '1', '2'],
+    ]
+    samples = ['S%d' % i for i in range(len(cases))]
+    records = [['chr6', '18130687', 'T', alt] + [c[i] for c in cases] for i, alt in enumerate(['C', 'G'])]
+    assert _preprocess_records(samples, records, 'PCATxCONFLICT') == {
+        ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
     }
 
 

@@ -139,6 +139,27 @@ Normalized:
 chr6	18130687	rs1142345	T	C,G	.	PCATxCONFLICT	.	GT	1/1/2
 ```
 
+The same goes for a sample whose genotypes in the records for a position do not have the same number of alleles, such
+as `0` in one record and `0/1` in another.  Its alternate alleles are kept in a genotype with three alleles (`2/./.`
+here), and PharmCAT will not call the gene for that sample.  If it has no alternate allele (`0` and `0/0`) it gets
+`0/./.`, and PharmCAT takes the position as missing for that sample.
+
+A missing genotype has no say in this.  A sample with `./.` in one record and `1` in another has a single allele, and
+gets `2` whichever record comes first:
+
+Alternate format:
+```
+chrX	154532258	.	G	A	.	PASS	.	GT	./.
+chrX	154532258	.	G	T	.	PASS	.	GT	1
+```
+
+Normalized:
+```
+chrX	154532258	.	G	A,T	.	PASS	.	GT	2
+```
+
+A sample that is missing in every record stays missing.
+
 ### Prioritizing pharmacogenetic variant(s) over non-pharmacogenetic ones at a multiallelic locus
 
 Note that the pharmacogenetic SNP is reordered before the INDEL that is located at the same genomic position.

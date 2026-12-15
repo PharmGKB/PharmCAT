@@ -421,8 +421,9 @@ public class VcfReader implements VcfLineParser {
       } else {
         if (position.getFilters().contains(sf_filterCodeConflict)) {
           addWarning(chrPos, "PharmCAT preprocessor could not combine the records for this position (filter " +
-              sf_filterCodeConflict + "): the sample has more ALT alleles than it has alleles (GT=" + gt +
-              getGeneForWarning(chrPos) + ").  Its gene will not be called.");
+              sf_filterCodeConflict + "): the sample has more ALT alleles than it has alleles, or does not have " +
+              "the same number of alleles in each record (GT=" + gt + getGeneForWarning(chrPos) +
+              ").  Its gene will not be called.");
           m_uncombinedPositions.add(chrPos);
         } else {
           addWarning(chrPos, msg + "  Its gene will not be called.");

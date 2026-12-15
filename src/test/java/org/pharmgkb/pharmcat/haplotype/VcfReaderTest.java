@@ -246,7 +246,8 @@ class VcfReaderTest {
     assertEquals(Map.of("chr1:100", "1/1/2"), reader.getUnsupportedGenotypes());
     assertTrue(reader.isFromUncombinedRecords("chr1:100"));
     assertEquals(List.of("PharmCAT preprocessor could not combine the records for this position (filter " +
-            "PCATxCONFLICT): the sample has more ALT alleles than it has alleles (GT=1/1/2).  Its gene will not be " +
+            "PCATxCONFLICT): the sample has more ALT alleles than it has alleles, or does not have the same number " +
+            "of alleles in each record (GT=1/1/2).  Its gene will not be " +
             "called."),
         List.copyOf(reader.getWarnings().get("chr1:100")));
     // the filter is for the record: this sample's genotype is fine
