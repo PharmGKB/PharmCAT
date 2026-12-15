@@ -109,5 +109,5 @@ as a changelog, and don't repeat a rule that another doc already holds; point to
   two Gradle runs in one checkout corrupt each other's results.
 - Read `.agents/docs/beads-conventions.md` before creating or updating a bead, or writing a bead id anywhere — ids
   stay out of tracked text, and SHAs stay out of beads.
-- Read `.agents/docs/design-conventions.md` before writing a design spec, proposing a change to what PharmCAT writes,
-  or writing something for the curators.
+- Read `.agents/docs/design-conventions.md` before writing a design spec, proposing a change to how PharmCAT reads a
+  VCF or what it writes, or writing something for the curators.
