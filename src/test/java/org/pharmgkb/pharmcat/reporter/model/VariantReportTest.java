@@ -25,4 +25,23 @@ class VariantReportTest {
     assertNull(secondReport.getCall());
     assertTrue(secondReport.isMissing());
   }
+
+  @Test
+  void testPartialCall() {
+    // a partial call can be shown, but still counts as missing
+    for (String call : new String[] {"T/.", "T|.", "./T", "T"}) {
+      VariantReport variantReport = new VariantReport("chr1", "DPYD", new Variant(1, "rs0", call, "foo"));
+      variantReport.setReferenceAllele("C");
+      assertEquals(call, variantReport.getCall());
+      assertTrue(variantReport.isPartial(), call);
+      assertTrue(variantReport.isMissing(), call);
+      assertFalse(variantReport.isNonReference(), call);
+      assertFalse(variantReport.isHetCall(), call);
+    }
+
+    // a single allele is complete on a chromosome that can have one copy
+    VariantReport haploid = new VariantReport("chrX", "G6PD", new Variant(1, "rs0", "T", "foo"));
+    assertFalse(haploid.isPartial());
+    assertFalse(haploid.isMissing());
+  }
 }

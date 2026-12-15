@@ -140,6 +140,10 @@ public class ReportHelpers {
     if (variantReport.isHasUndocumentedVariations()) {
       cellStyle = StringUtils.strip(cellStyle + " mismatch");
     }
+    if (variantReport.isPartial()) {
+      cellStyle = StringUtils.strip(cellStyle + " missingVariant");
+      mismatch += "<div class=\"callMessage\">Partially missing</div>";
+    }
     String call = formatCall(variantReport.getCall());
     if (variantReport.getPhaseSet() != null) {
       call += " (PS:" + variantReport.getPhaseSet() + ")";
@@ -536,8 +540,7 @@ public class ReportHelpers {
     if (report.getCallSource() == CallSource.NONE) {
       return true;
     } else if (report.getCallSource() == CallSource.MATCHER) {
-      return report.getVariantReports().isEmpty() ||
-          report.getVariantReports().stream().allMatch(VariantReport::isMissing);
+      return report.isNoData();
     }
     return false;
   }
@@ -629,6 +632,11 @@ public class ReportHelpers {
     return geneReport.getVariantReports().stream()
         .filter(VariantReport::isMissing)
         .count();
+  }
+
+  public static boolean amdHasPartialVariants(GeneReport geneReport) {
+    return geneReport.getVariantReports().stream()
+        .anyMatch(VariantReport::isPartial);
   }
 
   public static int amdTotalVariants(GeneReport geneReport) {
@@ -733,6 +741,16 @@ public class ReportHelpers {
         .replaceAll("\\p{Punct}", "-")
         .replaceAll("\\s+", "-")
         .replaceAll("-+", "-");
+  }
+
+  private static final Set<String> sf_dangerMessages = Set.of("single-chromosome", "mixed-ploidy",
+      "unsupported-genotype", "partial-genotype");
+
+  /**
+   * Gets the alert class for a gene message: messages about a genotype that cannot be taken at face value stand out.
+   */
+  public static String amdMessageAlertClass(MessageAnnotation msg) {
+    return sf_dangerMessages.contains(msg.getName()) ? "alert-danger" : "alert-warning";
   }
 
   private static final Pattern sf_pmidPattern = Pattern.compile("(.*)PMID:(\\d+)(.*)");

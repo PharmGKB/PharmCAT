@@ -444,6 +444,10 @@ public class VcfReader implements VcfLineParser {
       // diploid chromosome
       if (gtNonMissing.size() == 1) {
         if (!position.getChromosome().equals("chrX")) {
+          // A lone reference allele (0, 0/. or ./0) is not kept the way a lone variant (1) is, even for the
+          // lowest-function genes.  With its partner unknown it says no more than a missing position does; keeping it
+          // would add an unknown allele to the call (Reference/g.97450058?) without changing the result, and a gene
+          // with nothing but lone reference alleles would be called as reference from half of the data.
           if (gtNonMissing.get(0) == 0) {
             warnSingleReference(chrPos, gt);
             m_discardedPositions.add(chrPos);
@@ -661,7 +665,7 @@ public class VcfReader implements VcfLineParser {
   /**
    * Checks if a chromosome can legitimately have a single copy (and so a haploid GT).
    */
-  static boolean canBeHaploid(String chromosome) {
+  public static boolean canBeHaploid(String chromosome) {
     return chromosome.equals("chrX") || sf_haploidChromosomes.contains(chromosome);
   }
 

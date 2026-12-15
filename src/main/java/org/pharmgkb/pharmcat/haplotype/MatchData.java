@@ -223,7 +223,18 @@ public class MatchData {
    */
   public boolean hasPartialMissingAlleles() {
     return m_sampleMap.values().stream()
-        .anyMatch(sa -> sa.getVcfCall().contains("."));
+        .anyMatch(sa -> ".".equals(sa.getComputedAllele1()) || ".".equals(sa.getComputedAllele2()));
+  }
+
+  /**
+   * Gets the positions at which only one of the sample's two alleles is known, with the genotype
+   * (e.g. {@code chr6:18130687 (GT=1/.)}).
+   */
+  public List<String> getPartialGenotypes() {
+    return m_sampleMap.values().stream()
+        .filter(sa -> ".".equals(sa.getComputedAllele1()) || ".".equals(sa.getComputedAllele2()))
+        .map(sa -> sa.getChrPosition() + " (GT=" + sa.getGt() + ")")
+        .toList();
   }
 
   /**

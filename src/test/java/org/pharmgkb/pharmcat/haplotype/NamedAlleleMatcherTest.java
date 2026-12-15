@@ -1625,6 +1625,12 @@ public class NamedAlleleMatcherTest {
       for (String gt : SINGLE_ALLELE_GTS) {
         GeneCall geneCall = callSingleRecord(testInfo, gene, record + gt, false);
         assertEquals(List.of(records.get(record).get(1)), callNames(geneCall), record + gt);
+        // however it is written, only one of the two alleles is known
+        assertEquals(List.of("Genotype based on input from a single chromosome."),
+            geneCall.getWarnings().stream()
+                .filter(w -> w.getName().equals("single-chromosome"))
+                .map(MessageAnnotation::getMessage)
+                .toList(), record + gt);
       }
     }
   }
@@ -1812,6 +1818,73 @@ public class NamedAlleleMatcherTest {
   }
 
   /**
+   * A haploid genotype among two-allele genotypes on a chromosome that always has two copies is handled like a partial
+   * genotype: a variant allele ({@code 1}) like {@code 1/.}, and a reference allele ({@code 0}) like {@code 0/.}, a
+   * missing position.
+   */
+  @Test
+  void testHaploidOnAutosomeAmongDiploid(TestInfo testInfo) throws Exception {
+    for (String gt : List.of("1", "1/.")) {
+      GeneCall geneCall = callAmongReference(testInfo, "TPMT", "rs1142345", gt, "T", "C", false);
+      assertEquals(List.of(), callNames(geneCall), "TPMT, GT=" + gt);
+      assertEquals(List.of("Cannot call TPMT - only one allele is known at chr6:18130687 (GT=" + gt +
+          "); two alleles are needed at every position"), noteMessages(geneCall, "partial-genotype"), "TPMT, GT=" + gt);
+      assertEquals(List.of(), noteMessages(geneCall, "mixed-ploidy"), "TPMT, GT=" + gt);
+    }
+    for (String gt : List.of("0", "0/.")) {
+      GeneCall geneCall = callAmongReference(testInfo, "TPMT", "rs1142345", gt, "T", "C", false);
+      assertEquals(List.of("diplotype: *1/*1"), callNames(geneCall), "TPMT, GT=" + gt);
+      assertEquals(List.of(), noteMessages(geneCall, "mixed-ploidy"), "TPMT, GT=" + gt);
+      assertEquals(List.of(), noteMessages(geneCall, "partial-genotype"), "TPMT, GT=" + gt);
+      assertEquals(List.of(), noteMessages(geneCall, "single-chromosome"), "TPMT, GT=" + gt);
+    }
+
+    // gene, combinations -> rsid, ref, alt, call for 1, call for 0
+    Map<List<Object>, List<String>> called = Map.of(
+        List.of("DPYD", false), List.of("rs3918290", "C", "T",
+            "diplotype: c.1905+1G>A (*2A)/g.97450058?", "diplotype: Reference/Reference"),
+        List.of("RYR1", false), List.of("rs193922744", "T", "G",
+            "diplotype: c.38T>G/g.38433867?", "diplotype: Reference/Reference"),
+        List.of("TPMT", true), List.of("rs1142345", "T", "C",
+            "diplotype: *3C/g.18130687?", "diplotype: *1/*1")
+    );
+    for (List<Object> key : called.keySet()) {
+      String gene = (String)key.get(0);
+      boolean findCombinations = (Boolean)key.get(1);
+      List<String> v = called.get(key);
+      for (String gt : List.of("1", "0")) {
+        String desc = gene + ", GT=" + gt + ", combinations=" + findCombinations;
+        GeneCall geneCall = callAmongReference(testInfo, gene, v.get(0), gt, v.get(1), v.get(2), findCombinations);
+        assertEquals(List.of(v.get(gt.equals("1") ? 3 : 4)), callNames(geneCall), desc);
+        assertEquals(List.of(), noteMessages(geneCall, "mixed-ploidy"), desc);
+        // a haploid reference is a missing position, so the call is not based on it
+        assertEquals(gt.equals("1") ? List.of("Genotype based on input from a single chromosome.") : List.of(),
+            noteMessages(geneCall, "single-chromosome"), desc);
+      }
+    }
+  }
+
+  private static GeneCall callAmongReference(TestInfo testInfo, String gene, String rsid, String gt, String ref,
+      String alt, boolean findCombinations) throws Exception {
+    TestVcfBuilder vcfBuilder = new TestVcfBuilder(testInfo).forGene(gene);
+    Path vcfFile = vcfBuilder
+        .variationAsIs(gene, rsid, gt, ref, alt)
+        .generate();
+    Result result = vcfBuilder.getMatcher(findCombinations, true, false).call(new VcfFile(vcfFile), null);
+    return result.getGeneCalls().stream()
+        .filter(gc -> gc.getGene().equals(gene))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private static List<String> noteMessages(GeneCall geneCall, String name) {
+    return geneCall.getWarnings().stream()
+        .filter(w -> w.getName().equals(name))
+        .map(MessageAnnotation::getMessage)
+        .toList();
+  }
+
+  /**
    * chrX is diploid when every genotype has two alleles: a partial genotype is then handled as on an autosome.
    */
   @Test
@@ -1819,10 +1892,13 @@ public class NamedAlleleMatcherTest {
     for (String gt : List.of("./1", "1/.", "1|.", ".|1")) {
       GeneCall geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").female(), gt, false);
       assertEquals(List.of(), callNames(geneCall), "default, GT=" + gt);
-      assertEquals(List.of(), geneCall.getWarnings());
+      assertEquals(List.of("Cannot call G6PD - only one allele is known at chrX:154536002 (GT=" + gt +
+          "); two alleles are needed at every position"), noteMessages(geneCall, "partial-genotype"), "GT=" + gt);
+      assertEquals(List.of("partial-genotype"), noteNames(geneCall), "default, GT=" + gt);
 
       geneCall = callG6pd(new TestVcfBuilder(testInfo).forGene("G6PD").female(), gt, true);
       assertEquals(List.of("diplotype: Asahi/g.154536002?"), callNames(geneCall), "research, GT=" + gt);
+      assertEquals(List.of("single-chromosome"), noteNames(geneCall), "research, GT=" + gt);
     }
   }
 

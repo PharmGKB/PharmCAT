@@ -55,14 +55,20 @@ allele will be used.
 
 If the genotype field (GT) in the VCF lists a partial genotype (e.g. `0/.` or `.|1`) on a diploid chromosome:
 
-* If the partial is the reference (`0`), the position will be ignored and treated as a missing position.
+* If the partial is the reference (`0`), the position will be ignored and treated as a missing position.  A reference
+  allele whose partner is unknown says nothing that a missing position does not: the unknown allele may or may not be a
+  variant.  Keeping it would only add an unknown allele to the call (e.g. `Reference/g.97450058?`) without changing the
+  result, and a gene with nothing but partial reference genotypes would be called as reference from half of the data.
 * If the partial is an alternate allele (ALT), then the partial will be accepted as-is.  However, this means that the
-  `Named Allele Matcher` will not be able to call a diplotype.  If the combination research mode is enabled, the known
-  allele is reported and the other allele is reported as unknown (e.g. `*3C/g.18130687?`).
+  `Named Allele Matcher` will not be able to call a diplotype, and the gene will have a note that lists the partial
+  genotypes.  If the combination research mode is enabled, the known allele is reported and the other allele is
+  reported as unknown (e.g. `*3C/g.18130687?`).
 
 The exceptions are DPYD and RYR1, which are called using the lowest-function algorithm: the known allele is reported
 and the other allele is reported as unknown (e.g. `c.1905+1G>A (*2A)/g.97450058?`).  The DPYD HapB3 positions are
 handled by the HapB3 logic instead, which reports the other allele as `Reference`.
+
+A gene that is called from a partial genotype has the note "Genotype based on input from a single chromosome."
 
 A warning will be issued for each partial genotype.
 
@@ -71,8 +77,8 @@ A warning will be issued for each partial genotype.
 
 A haploid genotype (e.g. `0` or `1`) is only expected on chrX, chrY and chrM.
 
-On any other chromosome, a haploid genotype is handled the same way as a partial genotype (i.e. `1` is treated
-as `1|.`) and a warning will be issued.
+On any other chromosome, two alleles are expected at every position, and a haploid genotype is handled the same way
+as a partial genotype (i.e. `1` is treated as `1|.`, and `0` is ignored as `0|.` is) and a warning will be issued.
 
 chrX can be either haploid or diploid, and the `Named Allele Matcher` decides which from how the genotypes of a gene
 are written:

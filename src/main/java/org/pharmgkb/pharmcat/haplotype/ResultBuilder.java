@@ -154,6 +154,9 @@ public class ResultBuilder {
     for (DiplotypeMatch dm : matches) {
       geneCall.addDiplotype(dm);
     }
+    if (!matches.isEmpty()) {
+      addSingleChromosomeNote(geneCall, matchData);
+    }
 
     m_result.addGeneCall(geneCall);
     return this;
@@ -181,12 +184,26 @@ public class ResultBuilder {
     GeneCall geneCall = initGeneCall(gene, matchData, warnings);
     if (matches != null) {
       geneCall.addHaplotypeMatches(matches);
+      if (!matches.isEmpty()) {
+        addSingleChromosomeNote(geneCall, matchData);
+      }
     }
 
     m_result.addGeneCall(geneCall);
     return this;
   }
 
+
+  /**
+   * Adds a note if the call is based on a genotype with only one known allele where two are expected (e.g. {@code 1}
+   * or {@code 1/.}).
+   */
+  private static void addSingleChromosomeNote(GeneCall geneCall, MatchData matchData) {
+    if (matchData.hasPartialMissingAlleles()) {
+      geneCall.addWarning(new MessageAnnotation(MessageAnnotation.TYPE_NOTE, "single-chromosome",
+          "Genotype based on input from a single chromosome."));
+    }
+  }
 
   private GeneCall initGeneCall(String gene, MatchData matchData, @Nullable List<MessageAnnotation> warnings) {
     Set<String> matchableHaps = matchData.getHaplotypes().stream()

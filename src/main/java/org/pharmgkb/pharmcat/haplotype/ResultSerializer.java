@@ -108,7 +108,8 @@ public class ResultSerializer {
       boolean missingRequired = false;
       for (MessageAnnotation msg : call.getWarnings()) {
         if (msg.getName().equals("unphased-priority") || msg.getName().equals("mixed-ploidy") ||
-            msg.getName().equals("unsupported-genotype")) {
+            msg.getName().equals("unsupported-genotype") || msg.getName().equals("single-chromosome") ||
+            msg.getName().equals("partial-genotype")) {
           builder.append("<p>")
               .append(msg.getMessage())
               .append("</p>\n");

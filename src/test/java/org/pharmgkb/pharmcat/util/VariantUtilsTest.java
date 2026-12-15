@@ -19,6 +19,12 @@ class VariantUtilsTest {
     assertTrue(VariantUtils.isValidCall("C/T"));
     assertTrue(VariantUtils.isValidCall("G|TCCCT"));
     assertTrue(VariantUtils.isValidCall("G"));
+    assertTrue(VariantUtils.isValidCall("T/."));
+    assertTrue(VariantUtils.isValidCall("T|."));
+    assertTrue(VariantUtils.isValidCall("./T"));
+    assertFalse(VariantUtils.isValidCall("./."));
+    assertFalse(VariantUtils.isValidCall(".|."));
+    assertFalse(VariantUtils.isValidCall("."));
     assertFalse(VariantUtils.isValidCall("|"));
     assertFalse(VariantUtils.isValidCall("/"));
     assertFalse(VariantUtils.isValidCall(""));
@@ -33,6 +39,8 @@ class VariantUtilsTest {
     assertTrue(VariantUtils.isHetCall("C|T"));
     assertTrue(VariantUtils.isHetCall("G|TCCCT"));
     assertFalse(VariantUtils.isHetCall("G"));
+    assertFalse(VariantUtils.isHetCall("T/."));
+    assertFalse(VariantUtils.isHetCall("./T"));
     assertFalse(VariantUtils.isHetCall("|"));
     assertFalse(VariantUtils.isHetCall("/"));
     assertFalse(VariantUtils.isHetCall(""));

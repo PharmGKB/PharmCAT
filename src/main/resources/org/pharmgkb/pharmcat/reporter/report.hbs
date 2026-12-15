@@ -451,7 +451,7 @@
                 <th>Alleles Not Considered:</th>
                 <td class="top-aligned">
                   <p>
-                    The following alleles are not considered due to {{amdTotalMissingVariants this}} missing positions
+                    The following alleles are not considered due to {{amdTotalMissingVariants this}} missing{{#if (amdHasPartialVariants this)}} or partially missing{{/if}} positions
                     of the total {{amdTotalVariants this}} positions: {{amdUncalledHaps this}}
                   </p>
                   <p>
@@ -465,7 +465,7 @@
         {{/if}}
 
         {{#each (amdMessages this) }}
-          <div class="alert alert-warning {{messageClass this}}">{{{messageMessage this}}}</div>
+          <div class="alert {{amdMessageAlertClass this}} {{messageClass this}}">{{{messageMessage this}}}</div>
         {{/each}}
 
         {{#unless (amdNoCall) }}
@@ -487,12 +487,11 @@
                 <tr id="{{chr}}_{{position}}" style="vertical-align: initial;">
                   <td>{{chr}}:{{position}}</td>
                   <td {{#if (thereAre dbSnpId) }}id="{{dbSnpId}}"{{/if}}>{{dbSnpId}}</td>
-                  {{#if missing}}
+                  {{#if call}}
+                    {{{variantAlleles this}}}
+                  {{else}}
                     <td class="missingVariant"><div class="callMessage">Missing</div></td>
                   {{/if}}
-                  {{#unless missing}}
-                    {{{variantAlleles this}}}
-                  {{/unless}}
                   <td>
                     {{{referenceAllele this}}}
                   </td>
@@ -536,12 +535,11 @@
                 <tr>
                   <td id="{{chr}}_{{position}}">{{chr}}:{{position}}</td>
                   <td id="{{dbSnpId}}">{{dbSnpId}}</td>
-                  {{#if missing}}
+                  {{#if call}}
+                    {{{variantAlleles this}}}
+                  {{else}}
                     <td class="missingVariant"><em>missing</em></td>
                   {{/if}}
-                  {{#unless missing}}
-                    {{{variantAlleles this}}}
-                  {{/unless}}
                 </tr>
               {{/each}}
               </tbody>

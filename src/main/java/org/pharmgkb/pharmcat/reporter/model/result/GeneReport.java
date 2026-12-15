@@ -570,7 +570,8 @@ public class GeneReport implements Comparable<GeneReport> {
     if (getCallSource() == CallSource.OUTSIDE) {
       return false;
     }
-    return m_variantReports.isEmpty() || m_variantReports.stream().allMatch(VariantReport::isMissing);
+    // a partial genotype is missing in the variant reports, but it is data
+    return m_variantReports.stream().allMatch(vr -> StringUtils.isBlank(vr.getCall()));
   }
 
 

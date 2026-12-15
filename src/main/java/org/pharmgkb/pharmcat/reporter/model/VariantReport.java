@@ -11,6 +11,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.pharmgkb.pharmcat.definition.model.VariantLocus;
+import org.pharmgkb.pharmcat.haplotype.VcfReader;
 import org.pharmgkb.pharmcat.haplotype.model.Variant;
 import org.pharmgkb.pharmcat.util.HaplotypeNameComparator;
 import org.pharmgkb.pharmcat.util.VariantUtils;
@@ -134,8 +135,24 @@ public class VariantReport implements Comparable<VariantReport> {
     m_referenceAllele = referenceAllele;
   }
 
+  /**
+   * Checks if there is no usable call at this position.
+   * A partial call (e.g. "T/.") has a call to show but still counts as missing.
+   */
   public boolean isMissing() {
-    return StringUtils.isBlank(m_call);
+    return StringUtils.isBlank(m_call) || isPartial();
+  }
+
+  /**
+   * Checks if one of the two alleles of the call is missing (e.g. "T/.", or a single allele "T" on a chromosome that
+   * always has two copies).
+   */
+  public boolean isPartial() {
+    if (m_call == null) {
+      return false;
+    }
+    return m_call.contains(".") ||
+        (!m_call.contains("/") && !m_call.contains("|") && !VcfReader.canBeHaploid(m_chr));
   }
 
   public boolean isHasUndocumentedVariations() {

@@ -99,14 +99,16 @@ public class SampleAllele implements Comparable<SampleAllele> {
     } else {
       m_allele2 = null;
       String[] gtArray = VcfReader.GT_DELIMITER.split(gt);
-      // a haploid GT (e.g. "1") on a chromosome that always comes in pairs is treated like "1|."
-      if ((gtArray.length > 1 && gtArray[1].equals(".")) || !VcfReader.canBeHaploid(chromosome)) {
+      if (gtArray.length > 1 && gtArray[1].equals(".")) {
         if (isPhased) {
           callBuilder.append("|");
         } else {
           callBuilder.append("/");
         }
         callBuilder.append(".");
+        m_computedAllele2 = ".";
+      } else if (!VcfReader.canBeHaploid(chromosome)) {
+        // a haploid GT (e.g. "1") on a chromosome that always comes in pairs is treated like "1|.", but shown as given
         m_computedAllele2 = ".";
       } else {
         m_computedAllele2 = null;

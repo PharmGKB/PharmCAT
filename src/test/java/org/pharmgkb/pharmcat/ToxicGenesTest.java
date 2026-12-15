@@ -1,10 +1,13 @@
 package org.pharmgkb.pharmcat;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import com.google.common.collect.ImmutableSortedMap;
 import com.google.common.collect.Ordering;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,13 +17,17 @@ import org.pharmgkb.pharmcat.haplotype.NamedAlleleMatcher;
 import org.pharmgkb.pharmcat.reporter.TextConstants;
 import org.pharmgkb.pharmcat.reporter.format.html.ReportHelpers;
 import org.pharmgkb.pharmcat.reporter.model.PrescribingGuidanceSource;
+import org.pharmgkb.pharmcat.reporter.model.VariantReport;
 import org.pharmgkb.pharmcat.reporter.model.result.DrugReport;
 import org.pharmgkb.pharmcat.reporter.model.result.GeneReport;
 import org.pharmgkb.pharmcat.reporter.model.result.Genotype;
 import org.pharmgkb.pharmcat.reporter.model.result.GuidelineReport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.pharmgkb.pharmcat.PipelineTest.*;
 
 
@@ -69,6 +76,84 @@ class ToxicGenesTest {
             .build(),
         null,
         null);
+  }
+
+
+  /**
+   * A gene that is called from a partial or single-allele genotype has data, even if that is its only record.
+   */
+  @Test
+  void testCalledFromOnlyPartialRecord(TestInfo testInfo) throws Exception {
+    Map<String, String> expectedCalls = Map.of("1/.", "T/.", "1|.", "T|.", "./1", "./T", "1", "T");
+    for (String gt : expectedCalls.keySet()) {
+      PipelineWrapper testWrapper = new PipelineWrapper(testInfo, false);
+      Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("only-partial.vcf");
+      Files.writeString(vcfFile, """
+          ##fileformat=VCFv4.2
+          ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+          #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+          chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t%s
+          """.formatted(gt));
+      testWrapper.executeWithVcf(vcfFile);
+
+      GeneReport geneReport = testWrapper.getContext().getGeneReport("DPYD");
+      assertFalse(geneReport.isNoData(), "GT=" + gt);
+      assertFalse(ReportHelpers.amdNoCall(geneReport), "GT=" + gt);
+      testWrapper.testPrintCalls("DPYD", "c.1905+1G>A (*2A)/g.97450058?");
+
+      // the allele table shows the genotype as it was given, but it still counts as missing
+      VariantReport vr = geneReport.findVariantReport("rs3918290").orElseThrow();
+      assertEquals(expectedCalls.get(gt), vr.getCall(), "GT=" + gt);
+      assertTrue(vr.isPartial(), "GT=" + gt);
+      assertTrue(vr.isMissing(), "GT=" + gt);
+      assertTrue(geneReport.isMissingVariants(), "GT=" + gt);
+      Element row = readHtmlReport(vcfFile).getElementById("chr1_97450058");
+      assertNotNull(row, "GT=" + gt);
+      Element cell = row.child(2);
+      assertEquals(expectedCalls.get(gt) + " Partially missing", cell.text(), "GT=" + gt);
+      assertTrue(cell.hasClass("missingVariant"), "GT=" + gt);
+      assertTrue(row.parents().select("section.gene").text()
+          .contains("83 missing or partially missing positions of the total 83 positions"), "GT=" + gt);
+      // a call from a single chromosome stands out
+      assertEquals(1,
+          row.parents().select("section.gene div.alert-danger.single-chromosome").size(), "GT=" + gt);
+      assertEquals(0, row.parents().select("section.gene div.alert-warning.single-chromosome").size(), "GT=" + gt);
+    }
+  }
+
+
+  /**
+   * A gene that is not called has data if its only record is a partial or single-allele genotype with a variant, and
+   * the report says why it is not called.  A lone reference allele is discarded, which leaves the gene with no data.
+   */
+  @Test
+  void testNotCalledFromOnlyPartialRecord(TestInfo testInfo) throws Exception {
+    Map<String, String> expectedCalls = Map.of("1/.", "C/.", "1|.", "C|.", "./1", "./C", "1", "C");
+    for (String gt : List.of("1/.", "1|.", "./1", "1", "0/.", "0")) {
+      PipelineWrapper testWrapper = new PipelineWrapper(testInfo, false);
+      Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("only-partial.vcf");
+      Files.writeString(vcfFile, """
+          ##fileformat=VCFv4.2
+          ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+          #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+          chr6\t18130687\trs1142345\tT\tC\t.\tPASS\t.\tGT\t%s
+          """.formatted(gt));
+      testWrapper.executeWithVcf(vcfFile);
+
+      GeneReport geneReport = testWrapper.getContext().getGeneReport("TPMT");
+      testWrapper.testNotCalledByMatcher("TPMT");
+      Element row = readHtmlReport(vcfFile).getElementById("chr6_18130687");
+      if (!expectedCalls.containsKey(gt)) {
+        assertTrue(geneReport.isNoData(), "GT=" + gt);
+        assertNull(row, "GT=" + gt);
+        continue;
+      }
+      assertFalse(geneReport.isNoData(), "GT=" + gt);
+      assertFalse(ReportHelpers.amdNoCall(geneReport), "GT=" + gt);
+      assertNotNull(row, "GT=" + gt);
+      assertEquals(expectedCalls.get(gt) + " Partially missing", row.child(2).text(), "GT=" + gt);
+      assertEquals(1, row.parents().select("section.gene div.alert-danger.partial-genotype").size(), "GT=" + gt);
+    }
   }
 
 

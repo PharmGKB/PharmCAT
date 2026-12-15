@@ -302,7 +302,9 @@ public class NamedAlleleMatcher {
       if (m_findCombinations) {
         callCombination(sampleId, alleleMap, gene, resultBuilder);
       } else {
-        resultBuilder.noCall(gene, data);
+        resultBuilder.noCall(gene, data, List.of(new MessageAnnotation(MessageAnnotation.TYPE_NOTE,
+            "partial-genotype", "Cannot call " + gene + " - only one allele is known at " +
+            String.join(", ", data.getPartialGenotypes()) + "; two alleles are needed at every position")));
       }
       return;
     }

@@ -52,6 +52,32 @@ class VcfReaderTest {
   }
 
 
+  /**
+   * A haploid genotype on a chromosome that always has two copies is kept if it is a variant allele and discarded as a
+   * missing position if it is a reference allele; a later valid record takes the place of a discarded one.
+   */
+  @Test
+  void testHaploidOnDiploidChromosome(TestInfo testInfo) throws Exception {
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("haploidOnDiploidChromosome.vcf");
+    Files.writeString(vcfFile, """
+        ##fileformat=VCFv4.2
+        ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample_1
+        chr6\t100\t.\tT\tC\t.\tPASS\t.\tGT\t1
+        chr6\t101\t.\tT\tC\t.\tPASS\t.\tGT\t0
+        chr6\t102\t.\tT\tC\t.\tPASS\t.\tGT\t0
+        chr6\t102\t.\tT\tC\t.\tPASS\t.\tGT\t0/1
+        chr6\t103\t.\tT\tC\t.\tPASS\t.\tGT\t1/.
+        chr6\t104\t.\tT\tC\t.\tPASS\t.\tGT\t.
+        chrX\t105\t.\tT\tC\t.\tPASS\t.\tGT\t1
+        """);
+
+    VcfReader reader = new VcfReader(vcfFile);
+
+    assertEquals(List.of("chr6:100", "chr6:102", "chr6:103", "chrX:105"), List.copyOf(reader.getAlleleMap().keySet()));
+  }
+
+
   private static VcfReader readChrX(TestInfo testInfo, String... genotypes) throws IOException {
     StringBuilder builder = new StringBuilder("""
         ##fileformat=VCFv4.2

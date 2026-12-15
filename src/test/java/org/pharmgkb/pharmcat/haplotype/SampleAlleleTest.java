@@ -38,12 +38,13 @@ class SampleAlleleTest {
 
 
   /**
-   * A haploid GT on a chromosome that always comes in pairs is treated as a partial genotype (like {@code 1|.}).
+   * A haploid GT on a chromosome that always comes in pairs is treated as a partial genotype (like {@code 1|.}), but
+   * is shown as it was given.
    */
   @Test
   void testHaploidOnDiploidChromosomeIsPartial() {
     SampleAllele sa = new SampleAllele("chr6", 18130687, "C", null, true, Lists.newArrayList("T", "C"), "1");
-    assertEquals("C|.", sa.getVcfCall());
+    assertEquals("C", sa.getVcfCall());
     assertEquals(".", sa.getComputedAllele2());
     assertNull(sa.getAllele2());
   }
