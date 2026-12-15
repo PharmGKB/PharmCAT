@@ -155,11 +155,12 @@ If you do not use the VCF Preprocessor, make sure each position has one record f
 If PharmCAT finds more records than that for a position:
 
 * A record that is given more than once (the same `REF` and `ALT`) is used once if the sample has the same genotype in
-  each of them.  If not, PharmCAT will not call the gene, or will treat the position as missing if neither genotype has
-  an `ALT` allele.  This is what the VCF Preprocessor does (see
+  each of them.  A copy in which the sample has no genotype (`./.`) is ignored.  If the genotypes are not the same,
+  PharmCAT will not call the gene, or will treat the position as missing if neither genotype has an `ALT` allele.  This
+  is what the VCF Preprocessor does (see
   [Records that are given more than once](/using/Variant-Normalization#records-that-are-given-more-than-once)).
-* Records for different `ALT` alleles (e.g. one for `C>T` and one for `C>A`): if the sample has a genotype in more than
-  one of them, PharmCAT will not call the gene.  Only the VCF Preprocessor can combine them.
+* Records with the same `REF` and different `ALT` alleles (e.g. one for `C>T` and one for `C>A`): if the sample has a
+  genotype in more than one of them, PharmCAT will not call the gene.  Only the VCF Preprocessor can combine them.
 
 Please consult the [bcftools documentation](http://samtools.github.io/bcftools/bcftools.html) for details. It is highly
 recommended that you always check the output files from these tools manually to make sure the correct format

@@ -55,13 +55,16 @@ allele will be used.
 
 If the VCF has the same record (the same `REF` and `ALT`) more than once, the `Named Allele Matcher` handles it the way
 the [VCF Preprocessor](/using/VCF-Preprocessor) does: it is used once if the sample has the same genotype in each of
-them.  If not, the gene will not be called, or the position will be treated as missing if neither genotype has a
-variant.
+them.  A copy in which the sample has no genotype (`./.`) is ignored.  If the genotypes are not the same, the gene will
+not be called, or the position will be treated as missing if neither genotype has a variant.
 
-If the VCF has records for different `ALT` alleles at a position (e.g. one for `C>T` and one for `C>A`) and the sample
-has a genotype in more than one of them, the gene will not be called: only the VCF Preprocessor can combine them.
-A SNP record and an INDEL record at the same position are not combined, by the VCF Preprocessor either, and the first
-one is used.
+If the VCF has records with the same `REF` and different `ALT` alleles at a position (e.g. one for `C>T` and one for
+`C>A`) and the sample has a genotype in more than one of them, the gene will not be called: only the VCF Preprocessor
+can combine them.
+
+The `Named Allele Matcher` does not combine a SNP record with an INDEL record at the same position: it uses the first
+valid one.  The VCF Preprocessor does not combine them either, but if together they give the sample more `ALT` alleles
+than it has copies of the chromosome (e.g. `0/1` in one and `1/1` in the other), the gene will not be called.
 
 
 ### Partial Genotypes
