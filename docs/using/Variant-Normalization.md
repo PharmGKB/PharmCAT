@@ -60,6 +60,7 @@ This is the header you will need for the VCF file.
 ##FILTER=<ID=PCATxALT,Description="Alternate alleles do not match PharmCAT alternate alleles">
 ##FILTER=<ID=PCATxINDEL,Description="Unexpected format for INDELs">
 ##FILTER=<ID=PCATxCONFLICT,Description="Records for the position cannot be combined for every sample">
+##FILTER=<ID=PCATxDUPLICATE,Description="Position has a record that is given more than once">
 #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	Sample_1
 ```
 
@@ -159,6 +160,32 @@ chrX	154532258	.	G	A,T	.	PASS	.	GT	2
 ```
 
 A sample that is missing in every record stays missing.
+
+### Records that are given more than once
+
+If a record is in the VCF more than once (the same position, reference allele and alternate allele), it is used once.
+The VCF Preprocessor prints a warning and the record gets the `PCATxDUPLICATE` filter.
+
+Alternate format:
+```
+chr6	18130687	rs1142345	T	C	.	PASS	.	GT	0/1
+chr6	18130687	rs1142345	T	C	.	PASS	.	GT	0/1
+```
+
+Normalized:
+```
+chr6	18130687	rs1142345	T	C,G	.	PCATxDUPLICATE	.	GT	0/1
+```
+
+A sample that has no genotype in one of them (`./.`) gets the genotype it has in the other.
+
+A sample that does not have the same genotype in each of them cannot be combined (see above): it gets a genotype with
+three alleles, such as `1/./.` for `0/0` and `0/1`, and PharmCAT will not call the gene for that sample.  Two
+genotypes are the same if they have the same alleles (`0/1` and `1/0`, or `0/1` and `0|1`); if both are phased, the
+alleles must also be in the same order, so `0|1` and `1|0` are not the same.
+
+This also goes for records that only become the same once they are normalized, such as two records for the same
+insertion in a repeat.
 
 ### Prioritizing pharmacogenetic variant(s) over non-pharmacogenetic ones at a multiallelic locus
 

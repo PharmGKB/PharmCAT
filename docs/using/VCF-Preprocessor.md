@@ -316,6 +316,8 @@ The PharmCAT VCF Preprocessor updates the INFO on genetic variants that warrant 
    1. This position has an unexpected format for INDELs, especially an INDEL with `<*>` (an unspecified ALT allele ) or `.` (absence of alternative alleles). INDELs needs to be represented with a meaningful alternative allele.
 4. `PCATxCONFLICT`
    1. This position had more than one record, and for at least one sample they could not be combined: the sample has more alternate alleles across them than it has alleles, or its genotypes in them do not have the same number of alleles (e.g. `0` and `0/1`). Such a sample has a genotype with more than two alleles (e.g. `1/1/2` or `2/./.`), and PharmCAT will not call the gene for it. If the sample has no alternate allele (e.g. `0` and `0/0`) it gets `0/./.`, and PharmCAT takes the position as missing. The other samples are not affected. See [Records that cannot be combined](/using/Variant-Normalization#records-that-cannot-be-combined).
+5. `PCATxDUPLICATE`
+   1. This position had a record that was given more than once in your VCF (the same reference and alternate allele). It is used once. A sample that does not have the same genotype in each of them cannot be combined, and the record has `PCATxCONFLICT` as well. See [Records that are given more than once](/using/Variant-Normalization#records-that-are-given-more-than-once).
 
 ## Notes
 

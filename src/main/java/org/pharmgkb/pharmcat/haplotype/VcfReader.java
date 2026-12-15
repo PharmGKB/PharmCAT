@@ -58,6 +58,7 @@ public class VcfReader implements VcfLineParser {
   private static final String sf_filterCodeAlt = "PCATxALT";
   private static final String sf_filterCodeIndel = "PCATxINDEL";
   private static final String sf_filterCodeConflict = "PCATxCONFLICT";
+  private static final String sf_filterCodeDuplicate = "PCATxDUPLICATE";
   private final @Nullable ImmutableMap<String, VariantLocus> m_locationsOfInterest;
   private final @Nullable ImmutableMap<String, String> m_locationsByGene;
   private final boolean m_findCombinations;
@@ -395,6 +396,10 @@ public class VcfReader implements VcfLineParser {
       }
     }
 
+    if (position.getFilters().contains(sf_filterCodeDuplicate)) {
+      addWarning(chrPos, "PharmCAT preprocessor found a record for this position more than once in the VCF (filter " +
+          sf_filterCodeDuplicate + ").  A sample with the same genotype in each of them is not affected.");
+    }
 
     String gt = sampleData.get(m_sampleIdx).getProperty("GT");
     if (gt == null) {
@@ -421,9 +426,8 @@ public class VcfReader implements VcfLineParser {
       } else {
         if (position.getFilters().contains(sf_filterCodeConflict)) {
           addWarning(chrPos, "PharmCAT preprocessor could not combine the records for this position (filter " +
-              sf_filterCodeConflict + "): the sample has more ALT alleles than it has alleles, or does not have " +
-              "the same number of alleles in each record (GT=" + gt + getGeneForWarning(chrPos) +
-              ").  Its gene will not be called.");
+              sf_filterCodeConflict + "): the sample's genotypes in them contradict each other (GT=" + gt +
+              getGeneForWarning(chrPos) + ").  Its gene will not be called.");
           m_uncombinedPositions.add(chrPos);
         } else {
           addWarning(chrPos, msg + "  Its gene will not be called.");

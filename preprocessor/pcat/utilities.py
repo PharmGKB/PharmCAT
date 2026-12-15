@@ -949,6 +949,76 @@ def _is_haploid(gt_field) -> bool:
         return True
 
 
+def _is_repeated_record(input_records: dict, fields: list[str]) -> bool:
+    """
+    Checks if a record with the same position, REF and ALT has been seen before.  If so, its genotypes are kept in
+    input_records for _merge_repeated_records.
+
+    :param input_records: input_records[(chromosome, position, REF, ALT)] = [genotypes of each repeat, ...]
+    """
+    key = (fields[0], fields[1], fields[3], fields[4])
+    if key not in input_records:
+        input_records[key] = []
+        return False
+    input_records[key].append(fields[9:] if fields[8] == 'GT' else [x.split(':', 1)[0] for x in fields[9:]])
+    return True
+
+
+def _merge_repeated_records(vcf_file: Path, repeats: dict) -> dict:
+    """
+    Merges the genotypes of the records that are given more than once into the first of them, which is the only one
+    in the VCF file: a sample that is missing in it gets the genotype of the first repeat in which it is called.
+
+    A sample with a genotype in a repeat that is not the same cannot be merged.  Genotypes are the same if they have
+    the same alleles; if both are phased, they must also be in the same order.
+
+    :param vcf_file: the (uncompressed) VCF file, which is updated
+    :param repeats: repeats[(chromosome, position, REF, ALT)] = [genotypes of each repeat, ...]
+    :return: differing[(chromosome, position)][sample index][ALT] = the most copies of ALT in any of the records
+    """
+    differing = {}
+    merged_file = vcf_file.with_name(vcf_file.name + '.merged')
+    with open(vcf_file) as in_f, open(merged_file, 'w') as out_f:
+        for line in in_f:
+            if line[0] != '#':
+                key = line.split('\t', 5)
+                key = (key[0], key[1], key[3], key[4])
+                if key in repeats:
+                    fields = line.rstrip('\n').split('\t')
+                    samples = set()
+                    for genotypes in repeats[key]:
+                        for i, repeat in enumerate(genotypes):
+                            sample_fields = fields[9 + i].split(':')
+                            if repeat == sample_fields[0]:
+                                continue
+                            gt = re.split('[/|]', sample_fields[0])
+                            repeat_gt = re.split('[/|]', repeat)
+                            if all(a == '.' for a in repeat_gt):
+                                continue
+                            if all(a == '.' for a in gt):
+                                sample_fields[0] = repeat
+                                fields[9 + i] = ':'.join(sample_fields)
+                            elif sorted(gt) != sorted(repeat_gt) or ('|' in sample_fields[0] and '|' in repeat):
+                                samples.add(i)
+                                alt_copies = differing.setdefault(key[0:2], {}).setdefault(i, {})
+                                alt_copies[key[3]] = max(alt_copies.get(key[3], 0),
+                                                         sum(a not in ('0', '.') for a in gt),
+                                                         sum(a not in ('0', '.') for a in repeat_gt))
+                    print(Fore.RED +
+                          '  * WARNING: "%s:%s REF=%s ALT=%s" is given %d times.  %s'
+                          % (key + (len(repeats[key]) + 1,
+                                    'They have the same genotypes and are used as one.' if not samples else
+                                    '%d sample%s do%s not have the same genotype in each of them, and PharmCAT will '
+                                    'not call the gene for %s.'
+                                    % (len(samples), '' if len(samples) == 1 else 's',
+                                       'es' if len(samples) == 1 else '', 'it' if len(samples) == 1 else 'them'))) +
+                          Style.RESET_ALL)
+                    line = '\t'.join(fields) + '\n'
+            out_f.write(line)
+    shutil.move(merged_file, vcf_file)
+    return differing
+
+
 # how a sample's genotype in a record is phased; these are bit flags so that records can be combined
 _NOT_PHASEABLE = 0  # a single allele
 _PHASED = 1
@@ -962,14 +1032,15 @@ _IS_MIXED_PHASING = bytes(1 if x & (_PHASED | _PHASED_MISSING) and x & (_UNPHASE
 _MISSING_TO_MAX = bytes([255]) + bytes(range(1, 256))
 
 
-def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]]) -> tuple[dict, dict, dict]:
+def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]], differing: dict) -> tuple[dict, dict, dict]:
     """
     Check the samples at positions with more than one record for what goes wrong when "bcftools norm -m+" joins the
     records.
 
     Conflicts: a sample with more ALT alleles across the records than it has alleles (e.g. "1/1" for one ALT and "0/1"
     for another); bcftools drops the ALT alleles there is no room for.  Also a sample whose called genotypes do not
-    have the same number of alleles (e.g. "0" for one ALT and "0/1" for another).
+    have the same number of alleles (e.g. "0" for one ALT and "0/1" for another), and a sample that does not have the
+    same genotype in a record that is given more than once (see _merge_repeated_records).
 
     Ploidy: a sample with a missing genotype that does not have as many alleles as its called genotypes (e.g. "./."
     for one ALT and "1" for another).  bcftools goes by the first record.  Instead, a missing genotype has no say: the
@@ -981,6 +1052,7 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]]) -> tup
 
     :param vcf_file: the (uncompressed) VCF file with a record per ALT allele
     :param positions: the (chromosome, position) of the positions to check
+    :param differing: differing from _merge_repeated_records
     :return: conflicts[(chromosome, position)][sample index] = (number of alleles, [(ALT, number of copies), ...]),
         phasing[(chromosome, position)][sample index] = whether the sample is phased and
         ploidy[(chromosome, position)][sample index] = number of alleles
@@ -1026,7 +1098,7 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]]) -> tup
     phasing = {}
     ploidy = {}
     for chr_pos, pos_records in records.items():
-        if len(pos_records) < 2:
+        if len(pos_records) < 2 and chr_pos not in differing:
             continue
         totals = list(map(sum, zip(*[r[1] for r in pos_records])))
         # the most and the fewest alleles of each sample's genotypes, and of its called genotypes
@@ -1055,6 +1127,10 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]]) -> tup
                       % (chr_pos[0], chr_pos[1], len(conflict_samples), '' if len(conflict_samples) == 1 else 's',
                          ', '.join(conflict_samples[0:5]), ', ...' if len(conflict_samples) > 5 else '', reason) +
                       Style.RESET_ALL)
+        for i, most_alt_copies in differing.get(chr_pos, {}).items():
+            alt_copies = {r[0]: r[1][i] for r in pos_records}
+            alt_copies.update((alt, max(n, alt_copies.get(alt, 0))) for alt, n in most_alt_copies.items())
+            pos_conflicts[i] = (num_alleles[i], [(alt, n) for alt, n in alt_copies.items() if n])
         if pos_conflicts:
             conflicts[chr_pos] = pos_conflicts
 
@@ -1082,7 +1158,8 @@ def _check_split_records(vcf_file: Path, positions: set[tuple[str, str]]) -> tup
     return conflicts, phasing, ploidy
 
 
-def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy: dict, output_file: Path) -> Path:
+def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy: dict,
+                          repeated: set[tuple[str, str]], output_file: Path) -> Path:
     """
     Fix the genotypes that "bcftools norm -m+" does not join as needed (see _check_split_records).
 
@@ -1095,10 +1172,13 @@ def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy
 
     Phasing: the genotype is made phased or unphased.
 
+    A record for a position that has a record that is given more than once gets the PCATxDUPLICATE filter.
+
     :param vcf_file: the bgzipped VCF file with joined records
     :param conflicts: conflicts from _check_split_records
     :param phasing: phasing from _check_split_records
     :param ploidy: ploidy from _check_split_records
+    :param repeated: the (chromosome, position) of the positions with a record that is given more than once
     :param output_file: the (uncompressed) VCF file to write to
     :return: the bgzipped output file
     """
@@ -1109,7 +1189,7 @@ def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy
                 pos_conflicts = conflicts.get(chr_pos)
                 pos_phasing = phasing.get(chr_pos)
                 pos_ploidy = ploidy.get(chr_pos)
-                if pos_conflicts or pos_phasing or pos_ploidy:
+                if pos_conflicts or pos_phasing or pos_ploidy or chr_pos in repeated:
                     fields = line.rstrip('\n').split('\t')
                     if pos_ploidy:
                         for i, num_alleles in pos_ploidy.items():
@@ -1143,6 +1223,11 @@ def _fix_joined_genotypes(vcf_file: Path, conflicts: dict, phasing: dict, ploidy
                                 sample_fields = fields[9 + i].split(':')
                                 sample_fields[0] = '/'.join(alleles)
                                 fields[9 + i] = ':'.join(sample_fields)
+                    if chr_pos in repeated:
+                        if fields[6] in ('.', 'PASS'):
+                            fields[6] = 'PCATxDUPLICATE'
+                        elif 'PCATxDUPLICATE' not in fields[6].split(';'):
+                            fields[6] += ';PCATxDUPLICATE'
                     line = '\t'.join(fields) + '\n'
             out_f.write(line)
     return bgzip_vcf(output_file)
@@ -1264,6 +1349,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         input_pos_haploid = {}
         # positions with more than one record in the input VCF
         split_pos = set()
+        # the records in the input VCF, to find the ones that are given more than once
+        input_records = {}
         # this dictionary saves genetic variants concurrent at PGx positions
         dict_non_pgx_records = {}
         if verbose:
@@ -1294,6 +1381,8 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                         out_f.write('##FILTER=<ID=PCATxINDEL,Description="Unexpected format for INDELs">\n')
                         out_f.write('##FILTER=<ID=PCATxCONFLICT,Description="Records for the position cannot be '
                                     'combined for every sample">\n')
+                        out_f.write('##FILTER=<ID=PCATxDUPLICATE,Description="Position has a record that is given '
+                                    'more than once">\n')
                         out_f.write(line)
                         # get the number of samples
                         line = line.rstrip('\n')
@@ -1364,6 +1453,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
 
                             # positions with matching REF and ALT
                             if input_ref_alt in ref_pos_static[input_chr_pos]:
+                                if _is_repeated_record(input_records, fields):
+                                    split_pos.add(input_chr_pos)
+                                    continue
                                 # record input PGx positions in a list
                                 # use this to fill up multi-allelic ALT later
                                 if input_chr_pos not in input_pos:
@@ -1414,6 +1506,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                                                 del ref_pos_dynamic[input_chr_pos]
                             # SNPs - mismatching ALT
                             elif is_snp and (fields[3] in ref_alleles):
+                                if _is_repeated_record(input_records, fields):
+                                    split_pos.add(input_chr_pos)
+                                    continue
                                 # record input PGx positions in a list
                                 # use this to fill up multi-allelic ALT later
                                 if input_chr_pos not in input_pos:
@@ -1495,8 +1590,11 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
                         continue
 
         # look for samples whose genotypes will not be joined as needed when the records for a position are joined
-        conflicting_genotypes, mixed_phasing, uneven_ploidy = _check_split_records(updated_pgx_pos_vcf, split_pos) \
-            if split_pos else ({}, {}, {})
+        repeats = {k: v for k, v in input_records.items() if v}
+        differing_repeats = _merge_repeated_records(updated_pgx_pos_vcf, repeats) if repeats else {}
+        repeated_pos = {k[0:2] for k in repeats}
+        conflicting_genotypes, mixed_phasing, uneven_ploidy = \
+            _check_split_records(updated_pgx_pos_vcf, split_pos, differing_repeats) if split_pos else ({}, {}, {})
 
         # sort vcf
         if verbose:
@@ -1512,9 +1610,9 @@ def extract_pgx_variants(pharmcat_positions: Path, reference_fasta: Path, vcf_fi
         normed_bgz: Path = tmp_dir / (output_basename + '.normed.vcf.bgz')
         run([common.BCFTOOLS_PATH, 'norm', '--no-version', '-m+', '-c', 'ws', '-f', str(reference_fasta), '-Oz',
              '-o', str(normed_bgz), str(sorted_bgz)])
-        if conflicting_genotypes or mixed_phasing or uneven_ploidy:
+        if conflicting_genotypes or mixed_phasing or uneven_ploidy or repeated_pos:
             normed_bgz = _fix_joined_genotypes(normed_bgz, conflicting_genotypes, mixed_phasing, uneven_ploidy,
-                                               tmp_dir / (output_basename + '.fixed.vcf'))
+                                               repeated_pos, tmp_dir / (output_basename + '.fixed.vcf'))
 
         filtered_bgz: Path = output_dir / (output_basename + '.multiallelic.vcf.bgz')
 

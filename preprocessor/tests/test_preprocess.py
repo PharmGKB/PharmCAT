@@ -178,7 +178,7 @@ def test_preprocess_vcf_key_error():
     pgx_regions = get_pgx_regions(helpers.pharmcat_positions_file)
     # the 2 entries in this VCF file are getting mapped to the same position
     # this triggers a KeyError after the first one is removed if we don't provide a default value (.pop(xxx, None))
-    # TODO(markwoon): check if the fact that the 2 entries are getting mapped to the same position is correct
+    # they are two array assays for the same TA insertion in UGT1A1 (both heterozygous), so they are used as one record
     vcf_file= helpers.test_dir / 'keyError.vcf'
     preprocessed_file = helpers.test_dir / 'keyError.preprocessed.vcf'
 
@@ -518,6 +518,68 @@ def test_split_records_ploidy():
     records = [['chr6', '18130687', 'T', alt] + [c[i] for c in cases] for i, alt in enumerate(['C', 'G'])]
     assert _preprocess_records(samples, records, 'PCATxCONFLICT') == {
         ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
+    }
+
+
+def test_repeated_records():
+    """
+    A record that is given more than once is used once, not added together.  A sample that is missing in one of them
+    gets the genotype of the other.  A sample that does not have the same genotype in each of them cannot be combined.
+    """
+    # genotype in the record, in its repeat, expected
+    cases = [
+        ['0/1', '0/1', '0/1'],
+        ['1/0', '1/0', '1/0'],
+        ['0|1', '0|1', '0|1'],
+        ['1/1', '1/1', '1/1'],
+        ['0/0', '0/0', '0/0'],
+        ['./.', './.', './.'],
+        # missing in one of them
+        ['./.', '0/1', '0/1'],
+        ['0|1', '.|.', '0|1'],
+        ['.', '1', '1'],
+        # the same alleles
+        ['0/1', '1/0', '0/1'],
+        ['0/1', '0|1', '0/1'],
+    ]
+    samples = ['S%d' % i for i in range(len(cases))]
+    records = [['chr6', '18130687', 'T', 'C'] + [c[i] for c in cases] for i in range(2)]
+    assert _preprocess_records(samples, records, 'PCATxDUPLICATE') == {
+        ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
+    }
+    # an ALT that is not a PGx allele
+    records = [['chr6', '18130687', 'T', 'A'] + [c[i] for c in cases] for i in range(2)]
+    assert _preprocess_records(samples, records, 'PCATxDUPLICATE') == {
+        ('chr6', '18130687', 'A,C,G'): [c[2] for c in cases]
+    }
+
+    # not the same genotype
+    cases = [
+        ['0/0', '0/1', '1/./.'],
+        ['0/1', '0/0', '1/./.'],
+        ['0/1', '1/1', '1/1/.'],
+        ['0|1', '1|0', '1/./.'],
+        ['./1', '0/1', '1/./.'],
+        ['1', '1/1', '1/1/.'],
+        # no ALT allele: PharmCAT takes the position as missing
+        ['0', '0/0', '0/./.'],
+        # not affected
+        ['0/1', '0/1', '0/1'],
+    ]
+    samples = ['S%d' % i for i in range(len(cases))]
+    records = [['chr6', '18130687', 'T', 'C'] + [c[i] for c in cases] for i in range(2)]
+    assert _preprocess_records(samples, records, 'PCATxCONFLICT;PCATxDUPLICATE') == {
+        ('chr6', '18130687', 'C,G'): [c[2] for c in cases]
+    }
+
+    # with a record for another ALT, and given three times
+    samples = ['SAME', 'MISSING', 'DIFFERENT']
+    assert _preprocess_records(samples, [['chr6', '18130687', 'T', 'C', '0/1', './.', '0/1'],
+                                         ['chr6', '18130687', 'T', 'G', '0/1', '0/0', '0/0'],
+                                         ['chr6', '18130687', 'T', 'C', '0/1', '0/1', '0/1'],
+                                         ['chr6', '18130687', 'T', 'C', '0/1', '0/1', '1/1']],
+                               'PCATxCONFLICT;PCATxDUPLICATE') == {
+        ('chr6', '18130687', 'C,G'): ['2/1', '0/1', '1/1/.']
     }
 
 

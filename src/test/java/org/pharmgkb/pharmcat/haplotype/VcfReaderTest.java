@@ -246,13 +246,39 @@ class VcfReaderTest {
     assertEquals(Map.of("chr1:100", "1/1/2"), reader.getUnsupportedGenotypes());
     assertTrue(reader.isFromUncombinedRecords("chr1:100"));
     assertEquals(List.of("PharmCAT preprocessor could not combine the records for this position (filter " +
-            "PCATxCONFLICT): the sample has more ALT alleles than it has alleles, or does not have the same number " +
-            "of alleles in each record (GT=1/1/2).  Its gene will not be " +
+            "PCATxCONFLICT): the sample's genotypes in them contradict each other (GT=1/1/2).  Its gene will not be " +
             "called."),
         List.copyOf(reader.getWarnings().get("chr1:100")));
     // the filter is for the record: this sample's genotype is fine
     assertEquals(List.of("chr1:200"), List.copyOf(reader.getAlleleMap().keySet()));
     assertEquals(List.of(), List.copyOf(reader.getWarnings().get("chr1:200")));
+  }
+
+  @Test
+  void testRepeatedRecords(TestInfo testInfo) throws Exception {
+    Path vcfFile = TestUtils.getTestOutputDir(testInfo, false).resolve("repeated.vcf");
+    Files.writeString(vcfFile, """
+        ##fileformat=VCFv4.2
+        ##FILTER=<ID=PCATxCONFLICT,Description="Records for the position cannot be combined for every sample">
+        ##FILTER=<ID=PCATxDUPLICATE,Description="Position has a record that is given more than once">
+        ##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1
+        chr1\t100\t.\tC\tT\t.\tPCATxDUPLICATE\t.\tGT\t0/1
+        chr1\t200\t.\tC\tT\t.\tPCATxCONFLICT;PCATxDUPLICATE\t.\tGT\t1/./.
+        """);
+    VcfReader reader = new VcfReader(vcfFile);
+
+    String repeated = "PharmCAT preprocessor found a record for this position more than once in the VCF (filter " +
+        "PCATxDUPLICATE).  A sample with the same genotype in each of them is not affected.";
+    // the genotype is used
+    assertEquals(List.of("chr1:100"), List.copyOf(reader.getAlleleMap().keySet()));
+    assertEquals(List.of(repeated), List.copyOf(reader.getWarnings().get("chr1:100")));
+    // the sample did not have the same genotype in each of them
+    assertEquals(Map.of("chr1:200", "1/./."), reader.getUnsupportedGenotypes());
+    assertEquals(List.of("PharmCAT preprocessor could not combine the records for this position (filter " +
+            "PCATxCONFLICT): the sample's genotypes in them contradict each other (GT=1/./.).  Its gene will not be " +
+            "called.", repeated),
+        List.copyOf(reader.getWarnings().get("chr1:200")));
   }
 
   @Test
