@@ -76,6 +76,17 @@ public class VcfReader implements VcfLineParser {
   // <chr:position, GT>
   private final SortedMap<String, String> m_unsupportedGenotypes = new TreeMap<>(ChromosomePositionComparator.getComparator());
   private final Set<String> m_uncombinedPositions = new HashSet<>();
+  // <chr:position, description>
+  private final SortedMap<String, String> m_conflictingRecords = new TreeMap<>(ChromosomePositionComparator.getComparator());
+  // <chr:position, the first record for the position that has a genotype>
+  private final Map<String, CalledRecord> m_calledRecords = new HashMap<>();
+
+  /**
+   * A record's REF and ALT (e.g. {@code C>T}), the sample's genotype in it, and whether it is for SNPs (see
+   * {@link #isSnpRecord(VcfPosition)}).
+   */
+  private record CalledRecord(String alleles, String gt, @Nullable Boolean isSnp) {
+  }
 
 
   /**
@@ -187,6 +198,18 @@ public class VcfReader implements VcfLineParser {
    */
   public boolean isFromUncombinedRecords(String chrPos) {
     return m_uncombinedPositions.contains(chrPos);
+  }
+
+
+  /**
+   * Gets positions with records that cannot be combined (only the PharmCAT VCF Preprocessor combines records for a
+   * position): a record given more than once with genotypes that are not the same, or records for different ALT
+   * alleles that each have a genotype.  A gene with one of these cannot be called.
+   *
+   * @return map of {@code <chr:position, description>}
+   */
+  public SortedMap<String, String> getConflictingRecords() {
+    return m_conflictingRecords;
   }
 
 
@@ -345,24 +368,6 @@ public class VcfReader implements VcfLineParser {
     }
 
     final String chrPos = position.getChromosome() + ":" + position.getPosition();
-    boolean replacesPartialReference = false;
-    if (m_alleleMap.containsKey(chrPos)) {
-      if (isChrXPartialReference(m_alleleMap.get(chrPos))) {
-        // a partial reference genotype on chrX is never used (see resolveChrXPloidy), so it's not a valid entry
-        replacesPartialReference = true;
-      } else {
-        // The preprocessor will split out PGx variants and non-PGx variants into 2 separate lines and add a filter code
-        // on the second entry. Don't bother printing warning in this case.
-        if (!position.getFilters().contains(sf_filterCodeRef) &&
-            !position.getFilters().contains(sf_filterCodeAlt) &&
-            !position.getFilters().contains(sf_filterCodeIndel)) {
-          addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
-              "Duplicate entry: first valid position wins");
-        }
-        return;
-      }
-    }
-
     // only care about locations of interest
     VariantLocus varLoc = null;
     if (m_locationsOfInterest != null) {
@@ -371,6 +376,29 @@ public class VcfReader implements VcfLineParser {
         sf_logger.warn("Ignoring {}", chrPos);
         return;
       }
+    }
+
+    SampleAllele existing = m_alleleMap.get(chrPos);
+    // a partial reference genotype on chrX is never used (see resolveChrXPloidy), so it's not a valid entry
+    boolean replacesPartialReference = existing != null && isChrXPartialReference(existing);
+    boolean hasValidEntry = existing != null && !replacesPartialReference;
+    // The preprocessor will split out PGx variants and non-PGx variants into 2 separate lines and add a filter code
+    // on the second entry.
+    boolean isNonPgxRecord = position.getFilters().contains(sf_filterCodeRef) ||
+        position.getFilters().contains(sf_filterCodeAlt) ||
+        position.getFilters().contains(sf_filterCodeIndel);
+    // a record with the expected REF is checked against the other records for the position (see checkRepeatedRecord)
+    boolean isForPosition = !isNonPgxRecord && (varLoc == null || position.getRef().equals(varLoc.getRef()));
+    if (hasValidEntry && !isForPosition) {
+      // Don't bother printing warning for the preprocessor's non-PGx record.
+      if (!isNonPgxRecord) {
+        addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
+            "Duplicate entry: first valid position wins");
+      }
+      return;
+    }
+
+    if (varLoc != null) {
       if (!position.getRef().equals(varLoc.getRef())) {
         addWarning(chrPos, "Discarded genotype at this position because REF in VCF (" + position.getRef() +
             ") does not match expected reference (" + varLoc.getRef() + ")");
@@ -402,6 +430,9 @@ public class VcfReader implements VcfLineParser {
     }
 
     String gt = sampleData.get(m_sampleIdx).getProperty("GT");
+    if (isForPosition && !checkRepeatedRecord(chrPos, position, gt, hasValidEntry)) {
+      return;
+    }
     if (gt == null) {
       addWarning(chrPos, "Ignoring: no genotype");
       m_discardedPositions.add(chrPos);
@@ -642,14 +673,125 @@ public class VcfReader implements VcfLineParser {
       warnSingleReference(chrPos, m_alleleMap.get(chrPos).getGt());
     }
     m_alleleMap.put(chrPos, sampleAllele);
-    if (!isChrXPartialReference(sampleAllele)) {
-      // not a valid entry (see resolveChrXPloidy), so it does not replace anything
-      m_unsupportedGenotypes.remove(chrPos);
-    }
     if (m_discardedPositions.contains(chrPos) || replacesPartialReference) {
       addWarning(chrPos, "Duplicate entry found in VCF; this entry trumps previous invalid entry.",
           "Duplicate entry: first valid position wins");
     }
+  }
+
+  /**
+   * Checks a record against the first record for its position that has a genotype, the same way the PharmCAT VCF
+   * Preprocessor combines them:
+   * <ul>
+   *   <li>A record given more than once (same REF and ALT) is used once if the genotypes are the same: they have the
+   *   same alleles, and if both are phased, in the same order.  If they are not the same, the gene is not called if
+   *   either has an ALT allele, and the position is missing if not.</li>
+   *   <li>Records for different ALT alleles can only be combined by the preprocessor, so the gene is not called.
+   *   This is only for records of the same type: bcftools does not join a SNP record with an INDEL record, so the
+   *   preprocessor's output can have both, and the first one is used.</li>
+   *   <li>A record without a genotype (e.g. {@code ./.}) has no say.</li>
+   * </ul>
+   *
+   * @param hasValidEntry true if a valid entry for this position has been read
+   * @return true if this record is to be read, false if it has been dealt with
+   */
+  private boolean checkRepeatedRecord(String chrPos, VcfPosition position, @Nullable String gt,
+      boolean hasValidEntry) {
+    if (gt == null || Arrays.stream(GT_DELIMITER.split(gt)).allMatch(a -> a.equals("."))) {
+      if (hasValidEntry) {
+        addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
+            "Duplicate entry: first valid position wins");
+        return false;
+      }
+      return true;
+    }
+
+    String alleles = position.getRef() + ">" +
+        (position.getAltBases().isEmpty() ? "." : String.join(",", position.getAltBases()));
+    Boolean isSnp = isSnpRecord(position);
+    CalledRecord first = m_calledRecords.get(chrPos);
+    if (first == null) {
+      if (hasValidEntry) {
+        // the valid entry is the preprocessor's non-PGx record
+        addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
+            "Duplicate entry: first valid position wins");
+        return false;
+      }
+      m_calledRecords.put(chrPos, new CalledRecord(alleles, gt, isSnp));
+      return true;
+    }
+
+    if (m_conflictingRecords.containsKey(chrPos)) {
+      addWarning(chrPos, "Duplicate entry found in VCF (" + alleles + ", GT=" + gt + ").");
+      return false;
+    }
+    if (!first.alleles().equals(alleles) && (first.isSnp() == null || !first.isSnp().equals(isSnp))) {
+      // not records that the preprocessor joins
+      if (hasValidEntry) {
+        addWarning(chrPos, "Duplicate entry found in VCF; first valid entry trumps others.",
+            "Duplicate entry: first valid position wins");
+        return false;
+      }
+      return true;
+    }
+    if (!first.alleles().equals(alleles)) {
+      m_conflictingRecords.put(chrPos, chrPos + " has records for different ALT alleles (" + first.alleles() +
+          " with GT=" + first.gt() + ", " + alleles + " with GT=" + gt +
+          "), which only the PharmCAT VCF Preprocessor can combine");
+      m_alleleMap.remove(chrPos);
+      addWarning(chrPos, "Another entry found in VCF for different ALT alleles (" + alleles + ", GT=" + gt +
+          ", first entry is " + first.alleles() + ", GT=" + first.gt() + getGeneForWarning(chrPos) +
+          ").  Only the PharmCAT VCF Preprocessor can combine them, so its gene will not be called.");
+      return false;
+    }
+    if (isSameGenotype(first.gt(), gt)) {
+      addWarning(chrPos, "Duplicate entry found in VCF with the same genotype (GT=" + gt + "); using it once.");
+      return false;
+    }
+    m_alleleMap.remove(chrPos);
+    String msg = "Duplicate entry found in VCF with a different genotype (GT=" + gt + ", first entry has GT=" +
+        first.gt() + getGeneForWarning(chrPos) + ").";
+    if (hasAltAllele(first.gt()) || hasAltAllele(gt)) {
+      m_conflictingRecords.put(chrPos, chrPos + " is in the VCF more than once (" + alleles +
+          ") with genotypes that are not the same (GT=" + first.gt() + " and GT=" + gt + ")");
+      addWarning(chrPos, msg + "  Its gene will not be called.");
+    } else {
+      addWarning(chrPos, msg + "  Since neither has an ALT allele, treating this as a missing position.");
+    }
+    return false;
+  }
+
+  /**
+   * Checks if two genotypes are the same: they have the same alleles, and if both are phased, in the same order.
+   */
+  private static boolean isSameGenotype(String gt1, String gt2) {
+    if (gt1.equals(gt2)) {
+      return true;
+    }
+    if (gt1.contains("|") && gt2.contains("|")) {
+      return false;
+    }
+    return Arrays.stream(GT_DELIMITER.split(gt1)).sorted().toList()
+        .equals(Arrays.stream(GT_DELIMITER.split(gt2)).sorted().toList());
+  }
+
+  private static boolean hasAltAllele(String gt) {
+    return Arrays.stream(GT_DELIMITER.split(gt)).anyMatch(a -> !a.equals("0") && !a.equals("."));
+  }
+
+  /**
+   * Checks if a record is for SNPs (every ALT allele is as long as REF) or for INDELs.
+   *
+   * @return null if the record has no ALT allele apart from symbolic ones (e.g. {@code <*>})
+   */
+  private static @Nullable Boolean isSnpRecord(VcfPosition position) {
+    List<String> alts = position.getAltBases().stream()
+        .filter(a -> !a.startsWith("<") && !a.equals("*"))
+        .toList();
+    if (alts.isEmpty()) {
+      return null;
+    }
+    return alts.stream().allMatch(a -> a.length() == position.getRef().length());
   }
 
   /**

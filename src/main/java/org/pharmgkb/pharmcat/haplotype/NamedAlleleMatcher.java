@@ -213,6 +213,9 @@ public class NamedAlleleMatcher {
       if (hasUnsupportedGenotypes(vcfReader, gene, resultBuilder)) {
         continue;
       }
+      if (hasConflictingRecords(vcfReader, gene, resultBuilder)) {
+        continue;
+      }
       if (isLowestFunctionGene(gene)) {
         callLowestFunctionGene(vcfReader.getSampleId(), gene, alleleMap, resultBuilder);
       } else {
@@ -241,6 +244,25 @@ public class NamedAlleleMatcher {
     resultBuilder.noCall(gene, data, List.of(new MessageAnnotation(MessageAnnotation.TYPE_NOTE, "unsupported-genotype",
         "Cannot call " + gene + " - found a genotype with more than two alleles at " +
             String.join(", ", unsupported) + ", and only 1 or 2 are supported")));
+    return true;
+  }
+
+  /**
+   * Checks if the gene has a position with records that cannot be combined (see
+   * {@link VcfReader#getConflictingRecords()}), in which case it cannot be called.
+   * If so, this adds a no-call for the gene to {@code resultBuilder}.
+   */
+  private boolean hasConflictingRecords(VcfReader vcfReader, String gene, ResultBuilder resultBuilder) {
+    List<String> conflicts = vcfReader.getConflictingRecords().entrySet().stream()
+        .filter(e -> gene.equals(m_definitionReader.getLocationsByGene().get(e.getKey())))
+        .map(Map.Entry::getValue)
+        .toList();
+    if (conflicts.isEmpty()) {
+      return false;
+    }
+    MatchData data = initializeCallData(vcfReader.getSampleId(), vcfReader.getAlleleMap(), gene, true, false);
+    resultBuilder.noCall(gene, data, List.of(new MessageAnnotation(MessageAnnotation.TYPE_NOTE, "conflicting-records",
+        "Cannot call " + gene + " - " + String.join("; ", conflicts))));
     return true;
   }
 

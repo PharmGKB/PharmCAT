@@ -109,7 +109,7 @@ public class ResultSerializer {
       for (MessageAnnotation msg : call.getWarnings()) {
         if (msg.getName().equals("unphased-priority") || msg.getName().equals("mixed-ploidy") ||
             msg.getName().equals("unsupported-genotype") || msg.getName().equals("single-chromosome") ||
-            msg.getName().equals("partial-genotype")) {
+            msg.getName().equals("partial-genotype") || msg.getName().equals("conflicting-records")) {
           builder.append("<p>")
               .append(msg.getMessage())
               .append("</p>\n");

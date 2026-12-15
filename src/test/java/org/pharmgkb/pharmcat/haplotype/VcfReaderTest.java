@@ -54,7 +54,8 @@ class VcfReaderTest {
 
   /**
    * A haploid genotype on a chromosome that always has two copies is kept if it is a variant allele and discarded as a
-   * missing position if it is a reference allele; a later valid record takes the place of a discarded one.
+   * missing position if it is a reference allele.  A discarded reference allele still has a say if its record is
+   * given again with a different genotype.
    */
   @Test
   void testHaploidOnDiploidChromosome(TestInfo testInfo) throws Exception {
@@ -74,7 +75,8 @@ class VcfReaderTest {
 
     VcfReader reader = new VcfReader(vcfFile);
 
-    assertEquals(List.of("chr6:100", "chr6:102", "chr6:103", "chrX:105"), List.copyOf(reader.getAlleleMap().keySet()));
+    assertEquals(List.of("chr6:100", "chr6:103", "chrX:105"), List.copyOf(reader.getAlleleMap().keySet()));
+    assertEquals(List.of("chr6:102"), List.copyOf(reader.getConflictingRecords().keySet()));
   }
 
 
@@ -141,8 +143,8 @@ class VcfReaderTest {
   }
 
   /**
-   * A partial reference genotype is not a valid entry, so a later entry for the same position replaces it.
-   * This must work the same way on chrX as on an autosome.
+   * A partial reference genotype and a different genotype in a record given again cannot both be right, whichever
+   * comes first.  This must work the same way on chrX as on an autosome.
    */
   @Test
   void testDuplicateAfterPartialReference(TestInfo testInfo) throws Exception {
@@ -169,13 +171,10 @@ class VcfReaderTest {
     String singleRefWarning = "Ignoring: only a single genotype found (GT=./0).  Since it's reference, treating this " +
         "as a missing position.";
     for (String chr : List.of("chr1", "chrX")) {
-      assertEquals("C/T", alleleMap.get(chr + ":100").getVcfCall(), chr);
-      assertEquals(List.of("Duplicate entry found in VCF; this entry trumps previous invalid entry.", singleRefWarning),
-          List.copyOf(reader.getWarnings().get(chr + ":100")), chr);
-
-      assertEquals("C/T", alleleMap.get(chr + ":101").getVcfCall(), chr);
-      assertEquals(List.of("Duplicate entry found in VCF; first valid entry trumps others."),
-          List.copyOf(reader.getWarnings().get(chr + ":101")), chr);
+      for (String chrPos : List.of(chr + ":100", chr + ":101")) {
+        assertFalse(alleleMap.containsKey(chrPos), chrPos);
+        assertTrue(reader.getConflictingRecords().containsKey(chrPos), chrPos);
+      }
 
       assertFalse(alleleMap.containsKey(chr + ":102"), chr);
       assertEquals(List.of("Ignoring: no call (./.)", singleRefWarning),

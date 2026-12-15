@@ -51,6 +51,19 @@ as a missing position, and a warning will be issued.  On haploid chromosomes, if
 allele will be used.
 
 
+### More than one record for a position
+
+If the VCF has the same record (the same `REF` and `ALT`) more than once, the `Named Allele Matcher` handles it the way
+the [VCF Preprocessor](/using/VCF-Preprocessor) does: it is used once if the sample has the same genotype in each of
+them.  If not, the gene will not be called, or the position will be treated as missing if neither genotype has a
+variant.
+
+If the VCF has records for different `ALT` alleles at a position (e.g. one for `C>T` and one for `C>A`) and the sample
+has a genotype in more than one of them, the gene will not be called: only the VCF Preprocessor can combine them.
+A SNP record and an INDEL record at the same position are not combined, by the VCF Preprocessor either, and the first
+one is used.
+
+
 ### Partial Genotypes
 
 If the genotype field (GT) in the VCF lists a partial genotype (e.g. `0/.` or `.|1`) on a diploid chromosome:

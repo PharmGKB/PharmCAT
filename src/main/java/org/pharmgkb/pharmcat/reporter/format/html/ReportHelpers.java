@@ -744,7 +744,7 @@ public class ReportHelpers {
   }
 
   private static final Set<String> sf_dangerMessages = Set.of("single-chromosome", "mixed-ploidy",
-      "unsupported-genotype", "partial-genotype");
+      "unsupported-genotype", "partial-genotype", "conflicting-records");
 
   /**
    * Gets the alert class for a gene message: messages about a genotype that cannot be taken at face value stand out.

@@ -151,6 +151,16 @@ You can perform this step yourself with:
 * `-f <ref_seq_fasta>` is the reference sequence. This flag is required for normalization
 * `-c ws` when incorrect or missing REF allele is encountered, warn (w) and set/fix(s) bad sites
 
+If you do not use the VCF Preprocessor, make sure each position has one record for its SNPs and one for its INDELs.
+If PharmCAT finds more records than that for a position:
+
+* A record that is given more than once (the same `REF` and `ALT`) is used once if the sample has the same genotype in
+  each of them.  If not, PharmCAT will not call the gene, or will treat the position as missing if neither genotype has
+  an `ALT` allele.  This is what the VCF Preprocessor does (see
+  [Records that are given more than once](/using/Variant-Normalization#records-that-are-given-more-than-once)).
+* Records for different `ALT` alleles (e.g. one for `C>T` and one for `C>A`): if the sample has a genotype in more than
+  one of them, PharmCAT will not call the gene.  Only the VCF Preprocessor can combine them.
+
 Please consult the [bcftools documentation](http://samtools.github.io/bcftools/bcftools.html) for details. It is highly
 recommended that you always check the output files from these tools manually to make sure the correct format
 normalizations have been made.

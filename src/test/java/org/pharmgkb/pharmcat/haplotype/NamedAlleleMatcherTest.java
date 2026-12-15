@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -1752,22 +1753,154 @@ public class NamedAlleleMatcherTest {
   }
 
   /**
-   * A valid entry for the same position replaces a genotype with more than two alleles.
+   * A record given again with a usable genotype does not replace a genotype with more than two alleles: the genotypes
+   * are not the same, so the gene is not called.
    */
   @Test
-  void testMoreThanTwoAllelesThenValidDuplicate(TestInfo testInfo) throws Exception {
+  void testMoreThanTwoAllelesThenDuplicate(TestInfo testInfo) throws Exception {
     String record = "chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t";
     GeneCall geneCall = callSingleRecord(testInfo, "DPYD", record + "0/1/1\n" + record + "0/1", false);
-    assertEquals(List.of(), noteNames(geneCall));
-    assertFalse(callNames(geneCall).isEmpty());
+    assertEquals(List.of("unsupported-genotype"), noteNames(geneCall));
+    assertEquals(List.of(), callNames(geneCall));
 
-    // a partial reference genotype on chrX is not a valid entry
     record = "chrX\t154536002\trs1050828\tC\tT\t.\tPASS\t.\tGT\t";
     for (String gt : List.of("./0", "0|.")) {
       geneCall = callSingleRecord(testInfo, "G6PD", record + "0/1/1\n" + record + gt, false);
       assertEquals(List.of("unsupported-genotype"), noteNames(geneCall), gt);
       assertEquals(List.of(), callNames(geneCall), gt);
     }
+  }
+
+  /**
+   * The PharmCAT preprocessor's output can have another record after one with a genotype it could not combine: an
+   * INDEL record (bcftools does not join it with a SNP record) or a non-PGx record.  Neither undoes the genotype.
+   */
+  @Test
+  void testMoreThanTwoAllelesFromPreprocessorThenOtherRecord(TestInfo testInfo) throws Exception {
+    String conflict = "chr1\t97450058\trs3918290\tC\tT\t.\tPCATxCONFLICT;PCATxDUPLICATE\t.\tGT\t1/1/.\n";
+    for (String filter : List.of("PASS", "PCATxALT")) {
+      GeneCall geneCall = callSingleRecord(testInfo, "DPYD",
+          conflict + "chr1\t97450058\trs3918290\tC\tCA\t.\t" + filter + "\t.\tGT\t0/1", false);
+      assertEquals(List.of("unsupported-genotype"), noteNames(geneCall), filter);
+      assertEquals(List.of(), callNames(geneCall), filter);
+    }
+  }
+
+
+  /**
+   * A record given more than once (same position, REF and ALT) gets the same call as the PharmCAT preprocessor's output
+   * for it.  Each case is the sample's genotypes in the records, in order, and the genotype the preprocessor (with
+   * bcftools 1.25) wrote for them, in a record with the PCATxCONFLICT and PCATxDUPLICATE filters.
+   */
+  @Test
+  void testRepeatedRecordSameAsPreprocessor(TestInfo testInfo) throws Exception {
+    // genotypes in the repeated records, in order, then the genotype in the preprocessor's output
+    List<String[]> cases = List.of(
+        new String[] { "0/1", "0/1", "0/1" },
+        new String[] { "0/1", "1/0", "0/1" },
+        new String[] { "0/1", "0|1", "0/1" },
+        new String[] { "0|1", "1|0", "1/./." },
+        new String[] { "0/1", "1/1", "1/1/." },
+        new String[] { "./.", "0/1", "0/1" },
+        new String[] { "0/1", "./.", "0/1" },
+        new String[] { "./0", "0/1", "1/./." },
+        new String[] { "0/1", "./0", "1/./." },
+        new String[] { "0/0", "0/.", "0/./." },
+        new String[] { "0/0", "0", "0/./." },
+        new String[] { "1", "1/.", "1/./." },
+        new String[] { "0/0", "0/0", "0/0" },
+        new String[] { "0/0", "0/1", "1/./." },
+        new String[] { "0|1", "0|1", "0|1" },
+        new String[] { "1|.", ".|1", "1/./." },
+        new String[] { "./0", "./0", "./0" },
+        new String[] { "0/.", "./0", "0/." },
+        new String[] { "0/0", "0/.", "0/1", "1/./." },
+        new String[] { "0/1", "./.", "1/1", "1/1/." }
+    );
+    List<String[]> chrXCases = List.of(
+        new String[] { "1", "1", "1" },
+        new String[] { "1", "0", "1/./." },
+        new String[] { "0", "0/0", "0/./." },
+        new String[] { "./0", "0/1", "1/./." },
+        new String[] { "0/1", "0/1", "0/1" },
+        new String[] { ".", "1", "1" },
+        new String[] { "0/0", "0/.", "0/./." },
+        new String[] { "0", "0", "0" },
+        new String[] { "0/1", "1/1", "1/1/." },
+        new String[] { "1", "1/.", "1/./." }
+    );
+    Map<String, List<String[]>> casesByGene = Map.of("DPYD", cases, "G6PD", chrXCases);
+    Map<String, String> recordByGene = Map.of(
+        "DPYD", "chr1\t97450058\trs3918290\tC\tT\t.\t%s\t.\tGT\t",
+        "G6PD", "chrX\t154536002\trs1050828\tC\tT\t.\t%s\t.\tGT\t");
+    for (String gene : casesByGene.keySet()) {
+      String record = recordByGene.get(gene);
+      for (String[] c : casesByGene.get(gene)) {
+        StringBuilder repeated = new StringBuilder();
+        for (int x = 0; x < c.length - 1; x += 1) {
+          if (x > 0) {
+            repeated.append("\n");
+          }
+          repeated.append(record.formatted("PASS")).append(c[x]);
+        }
+        String preprocessedGt = c[c.length - 1];
+        String desc = gene + " " + String.join(" + ", Arrays.copyOf(c, c.length - 1)) + " -> " + preprocessedGt;
+
+        GeneCall fromRepeated = callSingleRecord(testInfo, gene, repeated.toString(), false);
+        GeneCall fromPreprocessed = callSingleRecord(testInfo, gene,
+            record.formatted("PCATxCONFLICT;PCATxDUPLICATE") + preprocessedGt, false);
+        assertEquals(callNames(fromPreprocessed), callNames(fromRepeated), desc);
+
+        boolean notCalled = preprocessedGt.split("[/|]").length > 2 &&
+            Arrays.stream(preprocessedGt.split("[/|]")).anyMatch(a -> !a.equals("0") && !a.equals("."));
+        assertEquals(notCalled ? List.of("conflicting-records") : List.of(), noteNames(fromRepeated), desc);
+      }
+    }
+  }
+
+
+  /**
+   * Records at the same position for different ALT alleles cannot be combined without the PharmCAT preprocessor, so
+   * the gene is not called if the sample has a genotype in more than one of them.
+   */
+  @Test
+  void testRecordsForDifferentAlts(TestInfo testInfo) throws Exception {
+    String recordT = "chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t";
+    String recordA = "chr1\t97450058\trs3918290\tC\tA\t.\tPASS\t.\tGT\t";
+    List<String> calledFromT = callNames(callSingleRecord(testInfo, "DPYD", recordT + "0/1", false));
+    assertFalse(calledFromT.isEmpty());
+
+    for (String[] gts : List.of(new String[] { "0/1", "0/1" }, new String[] { "0/0", "0/0" },
+        new String[] { "0/1", "0/." })) {
+      String desc = String.join(" + ", gts);
+      GeneCall geneCall = callSingleRecord(testInfo, "DPYD", recordT + gts[0] + "\n" + recordA + gts[1], false);
+      assertEquals(List.of(), callNames(geneCall), desc);
+      assertEquals(List.of("conflicting-records"), noteNames(geneCall), desc);
+    }
+
+    // a sample that is missing in all but one of them is called from that one, whichever it is
+    GeneCall geneCall = callSingleRecord(testInfo, "DPYD", recordT + "0/1\n" + recordA + "./.", false);
+    assertEquals(calledFromT, callNames(geneCall));
+    assertEquals(List.of(), noteNames(geneCall));
+    geneCall = callSingleRecord(testInfo, "DPYD", recordA + "./.\n" + recordT + "0/1", false);
+    assertEquals(calledFromT, callNames(geneCall));
+    assertEquals(List.of(), noteNames(geneCall));
+  }
+
+  /**
+   * bcftools does not join a SNP record with an INDEL record, so the PharmCAT preprocessor's output can have both at
+   * a position, and the first one is used.
+   */
+  @Test
+  void testSnpAndIndelRecords(TestInfo testInfo) throws Exception {
+    String recordT = "chr1\t97450058\trs3918290\tC\tT\t.\tPASS\t.\tGT\t";
+    String recordCa = "chr1\t97450058\trs3918290\tC\tCA\t.\tPASS\t.\tGT\t";
+    List<String> calledFromT = callNames(callSingleRecord(testInfo, "DPYD", recordT + "0/1", false));
+    assertFalse(calledFromT.isEmpty());
+
+    GeneCall geneCall = callSingleRecord(testInfo, "DPYD", recordT + "0/1\n" + recordCa + "0/1", false);
+    assertEquals(calledFromT, callNames(geneCall));
+    assertEquals(List.of(), noteNames(geneCall));
   }
 
   /**
