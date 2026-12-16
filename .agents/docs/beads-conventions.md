@@ -20,7 +20,7 @@ session-close checklist that lists a push.
 ## Bead ids stay out of everything the repo tracks
 
 An id resolves only in the database of whoever wrote it, so a reader of tracked text can't follow it.
-Bead ids don't go in code comments, tracked docs (`docs/`, `.agents/docs/`), commit prose or specs.
+Bead ids don't go in code comments, tracked docs (`site/`, `.agents/docs/`), commit prose or specs.
 Describe the problem instead (what is wrong and where), which is what a reader needs anyway.
 
 The one exception is the **`<userid>-bead:` commit trailer** (e.g. `markwoon-bead: pcat-67i`), the

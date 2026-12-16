@@ -13,7 +13,7 @@ release/docs toolchain.
 
 - `src/`: main Java application code and resources.
 - `preprocessor/`: Python-based preprocessing scripts and support files.
-- `docs/`: documentation site content.
+- `site/`: documentation site content.
 - `bin/`: packaged entrypoint scripts.
 - `dockstore/`: pipeline packaging assets.
 - `.github/workflows/`: CI and release workflows.
@@ -43,7 +43,7 @@ Prefer the smallest command that validates the change.
 Be deliberate when editing these. Only change them when the task explicitly calls for it.
 
 - `CHANGELOG.md`
-- `docs/_config.yml`
+- `site/_config.yml`
 - `bin/setup.sh`
 - `preprocessor/pcat/common.py`
 - `dockstore/pipeline/README.md`
@@ -81,7 +81,7 @@ Never modify these files:
 
 ## Other documents
 
-`.agents/docs/` holds guidance for agents, not for users or contributors (that is `docs/`, the published site).
+`.agents/docs/` holds guidance for agents, not for users or contributors (that is `site/`, the published site).
 
 **Read `.agents/docs/tooling-traps.md` before anything else in a session.** It lists silent failures of commands used
 in almost every task (`rg` skipping `.agents/`, exit statuses lost through a pipe). Claude Code loads it automatically

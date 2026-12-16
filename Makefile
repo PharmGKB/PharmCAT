@@ -82,7 +82,7 @@ scriptPkg:
 	cp -f preprocessor/pcat/*.py build/preprocessor/pcat
 	cp -f preprocessor/pcat/*.tsv build/preprocessor/pcat
 	cp -f pharmcat_positions.* pharmcat_regions.bed build/pipeline
-	cp -f docs/using/VCF-Preprocessor.md build/preprocessor/README.md
+	cp -f site/using/VCF-Preprocessor.md build/preprocessor/README.md
 	chmod 644 build/preprocessor/pcat/* build/preprocessor/*
 	chmod 755 build/preprocessor/pharmcat_pipeline build/preprocessor/pharmcat_vcf_preprocessor build/preprocessor/pcat
 	cd build; tar -czvf preprocessor.tar.gz preprocessor
@@ -272,7 +272,7 @@ dockerRelease: _dockerPrep
 
 .PHONEY: jekyllDocker
 jekyllDocker:
-	docker build ${dockerPlatform} -t jekyll docs/
+	docker build ${dockerPlatform} -t jekyll site/
 
 .PHONEY: jekyll
 jekyll:

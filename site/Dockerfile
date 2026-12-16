@@ -22,6 +22,6 @@ COPY Makefile Gemfile Gemfile.lock ./
 RUN make setup && \
     rm -f Makefile Gemfile Gemfile.lock
 
-WORKDIR /PharmCAT/docs
+WORKDIR /PharmCAT/site
 COPY .bashrc /root/.bashrc
 CMD ["/bin/bash"]

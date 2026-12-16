@@ -45,7 +45,7 @@ venv/
 /docs/superpowers/
 # agent session checkpoints
 /story_so_far*.md
-/docs/assets/
+/site/assets/
 /out/
 /testVcf/
 /tmp/
@@ -54,11 +54,11 @@ log.txt
 pharmcat*.log
 reference.fna.bgz*
 # temp files for testing the Jekyll site
-/docs/_site
-/docs/.bundle
-/docs/.jekyll-cache
-/docs/.jekyll-metadata
-/docs/vendor
+/site/_site
+/site/.bundle
+/site/.jekyll-cache
+/site/.jekyll-metadata
+/site/vendor
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*

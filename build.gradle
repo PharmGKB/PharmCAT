@@ -225,7 +225,7 @@ tasks.register('updateData', JavaExec) {
       '-p', file('src/main/resources/org/pharmgkb/pharmcat/phenotype'),
       '-m', file('src/main/resources/org/pharmgkb/pharmcat/reporter'),
       '-g', file('src/main/resources/org/pharmgkb/pharmcat/reporter'),
-      '-doc', file('docs'),
+      '-doc', file('site'),
   ]
 }
 
@@ -244,8 +244,8 @@ tasks.register('updateExample1', JavaExec) {
   mainClass = 'org.pharmgkb.pharmcat.PharmCAT'
   classpath = sourceSets.main.runtimeClasspath
   args = [
-      '-vcf', file('docs/examples/pharmcat.example.vcf'),
-      '-po', file('docs/examples/pharmcat.example.outsideCall.tsv'),
+      '-vcf', file('site/examples/pharmcat.example.vcf'),
+      '-po', file('site/examples/pharmcat.example.outsideCall.tsv'),
       '-reporterCallsOnlyTsv', '-reporterJson', '-reporterHtml', '-matcherHtml'
   ]
 }
@@ -254,7 +254,7 @@ tasks.register('updateExample2', JavaExec) {
   mainClass = 'org.pharmgkb.pharmcat.PharmCAT'
   classpath = sourceSets.main.runtimeClasspath
   args = [
-      '-vcf', file('docs/examples/pharmcat.example2.vcf'),
+      '-vcf', file('site/examples/pharmcat.example2.vcf'),
       '-reporterCallsOnlyTsv', '-reporterJson', '-reporterHtml', '-matcherHtml'
   ]
 }

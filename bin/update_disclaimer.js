@@ -6,7 +6,7 @@ const path = require('path');
 const showdown  = require('showdown');
 
 const filename = path.basename(__filename);
-const docDir = path.resolve(filename, '../docs');
+const docDir = path.resolve(filename, '../site');
 const hbsDir = path.resolve(filename, '../src/main/resources/org/pharmgkb/pharmcat/reporter')
 
 

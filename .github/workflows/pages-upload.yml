@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/pages-upload.yml'
-      - 'docs/**'
+      - 'site/**'
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          working-directory: docs
+          working-directory: site
           bundler-cache: true # runs 'bundle install' and caches installed gems automatically
           cache-version: 1 # Increment this number if you need to re-download cached gems
 
@@ -41,11 +41,11 @@ jobs:
 
       - name: Build with search index
         run: bundle exec just-the-docs rake search:init
-        working-directory: docs
+        working-directory: site
 
       - name: Build with Jekyll
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
-        working-directory: docs
+        working-directory: site
         env:
           JEKYLL_ENV: production
 
@@ -53,7 +53,7 @@ jobs:
         # Automatically uploads an artifact from the './_site' directory by default
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/_site
+          path: site/_site
 
   # Deployment job
   deploy:

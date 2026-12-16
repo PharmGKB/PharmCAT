@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 
 /**
- * This tool updates the sample data in the {@code docs/examples} directory.
+ * This tool updates the sample data in the {@code site/examples} directory.
  *
  * @author Mark Woon
  */
@@ -47,7 +47,7 @@ public class SampleDataUpdater {
       System.exit(1);
     }
 
-    Path examplesDir = pharmcatDir.resolve("docs/examples");
+    Path examplesDir = pharmcatDir.resolve("site/examples");
     if (!Files.exists(examplesDir)) {
       System.out.println("Examples directory does not exist: " + examplesDir);
       System.exit(1);

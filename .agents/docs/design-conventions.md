@@ -36,7 +36,7 @@ The last two weigh cost. They don't decide whether evidence the VCF reports coun
 
 ## Where design work lives
 
-- Design specs go under `.agents/docs/spec/`, not under `docs/`, which is the published user site.
+- Design specs go under `.agents/docs/spec/`, not under `site/`, which is the published user site.
   That directory is git-ignored, so specs are never committed. Name them
   `YYYY-MM-DD-HHMM-<topic>-design.md`.
 - Don't write bead ids into specs or other tracked text.
@@ -48,7 +48,7 @@ The last two weigh cost. They don't decide whether evidence the VCF reports coun
 
 - **Docs come from the final behavior.** While a spec is still changing, don't write or draft user-facing docs,
   and don't have review rounds hunt for missing docs-list entries. Add a docs-list entry only when a behavior
-  change makes a specific passage wrong. Once the work is done, sweep `docs/`, help strings, report templates and
+  change makes a specific passage wrong. Once the work is done, sweep `site/`, help strings, report templates and
   Dockstore descriptions against the final behavior. What PharmCAT itself writes (report text) is behavior, and
   stays in the spec.
 - **Rules earn their place.** In a spec rewrite or trim, "change no rules" is a default, not absolute. Challenge

@@ -79,13 +79,13 @@
           "replacements": [
             {
               "files": [
-                "docs/_config.yml"
+                "site/_config.yml"
               ],
               "from": "^pharmcat_version: .*",
               "to": "pharmcat_version: ${nextRelease.version}",
               "results": [
                 {
-                  "file": "docs/_config.yml",
+                  "file": "site/_config.yml",
                   "hasChanged": true,
                   "numMatches": 1,
                   "numReplacements": 1
@@ -225,7 +225,7 @@
             "bin/setup.sh",
             "dockstore/pipeline/PharmCAT_Pipeline.wdl",
             "dockstore/pipeline/README.md",
-            "docs/_config.yml",
+            "site/_config.yml",
             "package.json",
             "preprocessor/pcat/common.py"
           ],
@@ -237,6 +237,6 @@
   },
   "scripts": {
     "release": "semantic-release",
-    "localDocs": "netlify deploy --dir=docs/_site --prod"
+    "localDocs": "netlify deploy --dir=site/_site --prod"
   }
 }
