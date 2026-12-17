@@ -25,6 +25,14 @@ class OutsideCallTest {
 
 
   @Test
+  void checkActivityScoreWarning() {
+    assertTrue(new OutsideCall(s_env, "CYP2D6\t\t\t1.0", 1).getWarnings().isEmpty());
+    assertTrue(new OutsideCall(s_env, "CYP2D6\t\tIntermediate Metabolizer", 1).getWarnings().isEmpty());
+    assertTrue(new OutsideCall(s_env, "CYP2B6\t\tNormal Metabolizer", 1).getWarnings().isEmpty());
+    assertEquals(1, new OutsideCall(s_env, "CYP2B6\t\t\t1.0", 1).getWarnings().size());
+  }
+
+  @Test
   void checkCyp2d6SuballelePattern() {
     Matcher m = OutsideCall.CYP2D6_SUBALLELE_PATTERN.matcher("*1.0001");
     assertTrue(m.matches());
