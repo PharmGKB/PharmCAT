@@ -73,18 +73,16 @@ public class DiplotypeMatcher {
       pairs = determineHeterozygousPairs(matches, findCombinations);
     }
 
-    if (!findCombinations) {
-      for (DiplotypeMatch dm : pairs) {
-        // score is based on the best scoring pair of sequences for this diplotype
-        int highestScore = 0;
-        for (String[] seqPair : dm.getSequences()) {
-          int score = scoreForSequencePair(dm, seqPair);
-          if (score > highestScore) {
-            highestScore = score;
-          }
+    for (DiplotypeMatch dm : pairs) {
+      // score is based on the best scoring pair of sequences for this diplotype
+      int highestScore = 0;
+      for (String[] seqPair : dm.getSequences()) {
+        int score = scoreForSequencePair(dm, seqPair);
+        if (score > highestScore) {
+          highestScore = score;
         }
-        dm.setScore(highestScore);
       }
+      dm.setScore(highestScore);
     }
 
     // TODO(markwoon): if combinations, and phased, and we have more than one match, it's probably because of wobbles

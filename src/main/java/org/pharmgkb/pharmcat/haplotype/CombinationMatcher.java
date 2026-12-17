@@ -96,7 +96,7 @@ public class CombinationMatcher {
         }
 
       } else {
-        List<SortedSet<NamedAllele>> combos = computeViableCombinations(coveredHaps);
+        List<SortedSet<NamedAllele>> combos = computeViableCombinations(coveredHaps, varPositions);
         for (SortedSet<NamedAllele> combo : combos) {
           Map<Long, String> partialNames = calculatePartialNames(alleleMap, varPositions, combo);
           matches.add(new CombinationMatch(refVariants, seq, combo, partialNames));
@@ -107,17 +107,28 @@ public class CombinationMatcher {
   }
 
 
-  private static final Comparator<NamedAllele> sf_numCorePosComparator = Comparator
-      .comparingInt((NamedAllele na) -> na.getCorePositions().size())
-      .reversed()
-      .thenComparing(NamedAllele::getName);
+  /**
+   * Counts the core positions of {@code na} that count for this sample.  As in
+   * {@link NamedAllele#scoreForSample}, a wobble does not count where the sample has the reference allele.
+   */
+  private static int countCorePositions(NamedAllele na, SortedSet<Long> varPositions) {
+    return (int)na.getCorePositions().stream()
+        .filter(pos -> !na.isWobble(pos) || varPositions.contains(pos))
+        .count();
+  }
 
   /**
    * Compute viable combinations of {@link NamedAllele}s.
    * This will take overlapping named alleles and missing positions into account.
    */
-  private List<SortedSet<NamedAllele>> computeViableCombinations(Collection<NamedAllele> coveredHaps) {
-    SortedSet<NamedAllele> sortedHaps = new TreeSet<>(sf_numCorePosComparator);
+  private List<SortedSet<NamedAllele>> computeViableCombinations(Collection<NamedAllele> coveredHaps,
+      SortedSet<Long> varPositions) {
+    Map<NamedAllele, Integer> numCorePositions = new HashMap<>();
+    coveredHaps.forEach(na -> numCorePositions.put(na, countCorePositions(na, varPositions)));
+    SortedSet<NamedAllele> sortedHaps = new TreeSet<>(Comparator
+        .comparingInt((NamedAllele na) -> numCorePositions.get(na))
+        .reversed()
+        .thenComparing(NamedAllele::getName));
     sortedHaps.addAll(coveredHaps);
 
     List<SortedSet<NamedAllele>> combos = new ArrayList<>();
@@ -130,7 +141,7 @@ public class CombinationMatcher {
           if (overlaps(existingAllele.getCorePositions(), allele.getCorePositions())) {
             overlaps = true;
             // if both are the same size, it's probably because of a missing position, so don't count it as an overlap
-            if (existingAllele.getCorePositions().size() != allele.getCorePositions().size()) {
+            if (!numCorePositions.get(existingAllele).equals(numCorePositions.get(allele))) {
               overlapCount += 1;
               break;
             }

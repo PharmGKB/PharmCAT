@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -590,18 +589,21 @@ public class NamedAlleleMatcherTest {
     assertEquals(1, result.getGeneCalls().size());
 
     GeneCall geneCall = result.getGeneCalls().get(0);
-    printMatches(geneCall);
-    // if reduction code works right, there will only be 1 result
-    // if not, there would be 2 even though topCandidateOnly is true because combination calls return all combinations
-    assertEquals(1, geneCall.getDiplotypes().size());
-    Iterator<DiplotypeMatch> it = geneCall.getDiplotypes().iterator();
-    DiplotypeMatch dm = it.next();
-    assertEquals("*2/[*2 + g.94761900C>T]", dm.getName());
-    assertFalse(dm.getHaplotype1().getHaplotype().isCombination());
-    assertFalse(dm.getHaplotype1().getHaplotype().isPartial());
-    assertNotNull(dm.getHaplotype2());
-    assertFalse(dm.getHaplotype2().getHaplotype().isCombination());
-    assertTrue(dm.getHaplotype2().getHaplotype().isPartial());
+    // the 2nd haplotype can be described as *17 + rs4244285 A or as *2 + rs12248560 T: *17 and *2 each have 2
+    // positions that count, because *2's wobbles at rs12769205 and rs58973490 are reference in the sample
+    assertEquals(List.of(
+            "*2/[*2 + g.94761900C>T]",
+            "*2/[*17 + g.94781859G>A]"),
+        printMatches(geneCall));
+    assertEquals(1, geneCall.getDiplotypes().stream().map(DiplotypeMatch::getScore).distinct().count(),
+        "both descriptions should score the same");
+    for (DiplotypeMatch dm : geneCall.getDiplotypes()) {
+      assertFalse(dm.getHaplotype1().getHaplotype().isCombination());
+      assertFalse(dm.getHaplotype1().getHaplotype().isPartial());
+      assertNotNull(dm.getHaplotype2());
+      assertFalse(dm.getHaplotype2().getHaplotype().isCombination());
+      assertTrue(dm.getHaplotype2().getHaplotype().isPartial());
+    }
   }
 
   @Test
