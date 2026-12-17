@@ -29,7 +29,7 @@ public class Constants {
    * Genes that should be labeled as "Named Variants".
    */
   private static final Set<String> VARIANT_GENES = ImmutableSet.of(
-      "ABCG2", "CACNA1S", "CFTR", "DPYD", "G6PD", "INFL3", "MT-RNR1", "RYR1", "VKORC1");
+      "ABCG2", "CACNA1S", "CFTR", "DPYD", "G6PD", "IFNL3", "MT-RNR1", "RYR1", "VKORC1");
 
   public static final Set<String> ALLELE_PRESENCE_GENES = ImmutableSortedSet.of("HLA-A", "HLA-B");
   private static final Set<String> ACTIVITY_SCORE_GENES = ImmutableSortedSet.of("CYP2C9", "CYP2D6", "DPYD");
