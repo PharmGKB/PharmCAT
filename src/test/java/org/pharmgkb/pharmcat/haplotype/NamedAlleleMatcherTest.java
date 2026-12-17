@@ -596,7 +596,7 @@ public class NamedAlleleMatcherTest {
     assertEquals(1, geneCall.getDiplotypes().size());
     Iterator<DiplotypeMatch> it = geneCall.getDiplotypes().iterator();
     DiplotypeMatch dm = it.next();
-    assertEquals("*2/[*17 + g.94781859G>A]", dm.getName());
+    assertEquals("*2/[*2 + g.94761900C>T]", dm.getName());
     assertFalse(dm.getHaplotype1().getHaplotype().isCombination());
     assertFalse(dm.getHaplotype1().getHaplotype().isPartial());
     assertNotNull(dm.getHaplotype2());

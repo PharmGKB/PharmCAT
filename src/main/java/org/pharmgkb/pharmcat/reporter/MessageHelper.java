@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -100,10 +101,39 @@ public class MessageHelper {
     if (report.getCallSource() != CallSource.MATCHER) {
       return;
     }
-    m_geneMap.get(report.getGene()).stream()
+    List<MessageAnnotation> matched = m_geneMap.get(report.getGene()).stream()
         .filter(m -> !m.getExceptionType().equalsIgnoreCase(MessageAnnotation.TYPE_NONMATCH))
         .filter(m -> matchesGeneReport(m, report))
+        .toList();
+    matched.stream()
+        .filter(m -> matched.stream().noneMatch(o -> hides(o, m)))
         .forEach(report::addMessage);
+  }
+
+  /**
+   * Checks if {@code longer} hides {@code shorter} when both match: both are ambiguity messages for the same gene,
+   * the same diplotypes and the same other conditions, and {@code longer} lists all of {@code shorter}'s variants plus
+   * more.
+   */
+  public static boolean hides(MessageAnnotation longer, MessageAnnotation shorter) {
+    if (!longer.getExceptionType().equals(MessageAnnotation.TYPE_AMBIGUITY) ||
+        !shorter.getExceptionType().equals(MessageAnnotation.TYPE_AMBIGUITY)) {
+      return false;
+    }
+    MatchLogic l = longer.getMatches();
+    MatchLogic s = shorter.getMatches();
+    if (!Objects.equals(l.getGene(), s.getGene()) ||
+        l.getDips().isEmpty() ||
+        !Set.copyOf(l.getDips()).equals(Set.copyOf(s.getDips())) ||
+        !Set.copyOf(l.getHapsCalled()).equals(Set.copyOf(s.getHapsCalled())) ||
+        !Set.copyOf(l.getHapsMissing()).equals(Set.copyOf(s.getHapsMissing())) ||
+        !Set.copyOf(l.getVariantsMissing()).equals(Set.copyOf(s.getVariantsMissing())) ||
+        s.getVariants().isEmpty()) {
+      return false;
+    }
+    Set<String> longVariants = Set.copyOf(l.getVariants());
+    Set<String> shortVariants = Set.copyOf(s.getVariants());
+    return longVariants.size() > shortVariants.size() && longVariants.containsAll(shortVariants);
   }
 
   /**

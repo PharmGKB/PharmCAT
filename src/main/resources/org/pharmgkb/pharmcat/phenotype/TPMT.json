@@ -736,16 +736,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*2/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*2": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -1299,16 +1299,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*3A/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*3A": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -1850,16 +1850,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*3B/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*3B": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -2389,16 +2389,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*3C/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*3C": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -2916,16 +2916,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*4/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*4": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -3431,16 +3431,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*5/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*5": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -3934,16 +3934,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*6/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*6": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -4425,16 +4425,16 @@
       "phenotype": "Poor Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*7/*8",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*7": 1,
         "*8": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Possible Intermediate Metabolizer",
@@ -4928,28 +4928,28 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*10",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*10": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*11",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*11": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -4964,76 +4964,76 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*13",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*13": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*14",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*14": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*15",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*15": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*16",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*16": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*17",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*17": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*18",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*18": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -5048,52 +5048,52 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*20",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*20": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*21",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*21": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*22",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*22": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*23",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*23": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -5108,64 +5108,64 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*25",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*25": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*26",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*26": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*27",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*27": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*28",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*28": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*29",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*29": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -5180,16 +5180,16 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*31",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*31": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -5204,28 +5204,28 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*33",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*33": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*34",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*34": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -5252,40 +5252,40 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*37",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*37": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*38",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*38": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*39",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*39": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -5300,88 +5300,88 @@
       "phenotype": "Indeterminate"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*41",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*41": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*42",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*42": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*43",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*43": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*44",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*44": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*45",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*45": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*46",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*46": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
-      "generesult": "Possible Intermediate Metabolizer",
+      "generesult": "Intermediate Metabolizer",
       "diplotype": "*8/*47",
       "description": null,
-      "lookupkey": "Possible Intermediate Metabolizer",
+      "lookupkey": "Intermediate Metabolizer",
       "diplotypekey": {
         "*8": 1,
         "*47": 1
       },
       "activityScore": null,
-      "phenotype": "Possible Intermediate Metabolizer"
+      "phenotype": "Intermediate Metabolizer"
     },
     {
       "generesult": "Indeterminate",
@@ -15001,5 +15001,5 @@
       "lookupKey": "No function"
     }
   ],
-  "version": "2026-07-13-11-40"
+  "version": "2026-12-16-15-25"
 }

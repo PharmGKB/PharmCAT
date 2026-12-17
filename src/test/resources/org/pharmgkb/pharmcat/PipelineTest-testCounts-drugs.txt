@@ -1,9 +1,10 @@
 Ascorbic acid (vitamin C), combinations
-Ascorbic acid (vitamin C), plain
 abacavir
 abrocitinib
 acenocoumarol
 acetaminophen / caffeine / dihydrocodeine
+aducanumab
+aficamten
 allopurinol
 amifampridine
 amifampridine phosphate
@@ -51,6 +52,7 @@ dextromethorphan hydrobromide / bupropion hydrochloride
 diazepam
 dibekacin
 dolutegravir
+donanemab
 donepezil
 doxepin
 dronabinol
@@ -63,6 +65,7 @@ erdafitinib
 escitalopram
 esomeprazole
 ethinyl estradiol / norelgestromin
+etrasimod
 fesoterodine
 flecainide
 flibanserin
@@ -97,6 +100,7 @@ ivacaftor
 kanamycin
 lamotrigine
 lansoprazole
+lecanemab
 lesinurad
 lidocaine / prilocaine
 lidocaine and tetracaine
@@ -113,6 +117,7 @@ methoxyflurane
 methylene blue
 metoclopramide
 metoprolol
+milsaperidone
 mirabegron
 moviprep
 nalidixic acid
@@ -165,7 +170,6 @@ sertraline
 sevoflurane
 simvastatin
 siponimod
-sodium ascorbate
 sodium nitrite
 streptomycin
 succinylcholine
@@ -191,7 +195,9 @@ tropisetron
 valbenazine
 venlafaxine
 viloxazine
+vitamin c
 voriconazole
 vortioxetine
 warfarin
+xanomeline / trospium
 zuclopenthixol

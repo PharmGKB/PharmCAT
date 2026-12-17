@@ -3,7 +3,7 @@
     "namedAlleleMatcherVersion": "2.0.0",
     "genomeBuild": "GRCh38.p14",
     "inputFilename": "pharmcat.example.vcf",
-    "timestamp": "2026-07-13T22:32:25.984Z",
+    "timestamp": "2026-12-17T00:19:27Z",
     "topCandidatesOnly": true,
     "findCombinations": false,
     "callCyp2d": false,
@@ -12,9 +12,9 @@
   },
   "geneReports": {
     "ABCG2": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "ABCG2",
       "chr": "chr4",
       "phased": false,
@@ -125,9 +125,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CACNA1S": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CACNA1S",
       "chr": "chr1",
       "phased": false,
@@ -261,9 +261,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CFTR": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CFTR",
       "chr": "chr7",
       "phased": false,
@@ -1765,9 +1765,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CYP2B6": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CYP2B6",
       "chr": "chr19",
       "phased": false,
@@ -2632,9 +2632,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CYP2C19": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CYP2C19",
       "chr": "chr10",
       "phased": false,
@@ -2668,7 +2668,7 @@
             "activityValue": "n/a"
           },
           "gene": "CYP2C19",
-          "matchScore": 70,
+          "matchScore": 86,
           "phenotypes": [
             "Normal Metabolizer"
           ],
@@ -2709,7 +2709,7 @@
             "activityValue": "n/a"
           },
           "gene": "CYP2C19",
-          "matchScore": 70,
+          "matchScore": 86,
           "phenotypes": [
             "Normal Metabolizer"
           ],
@@ -2741,7 +2741,9 @@
           "alleles": [
             "*1",
             "*4",
-            "*17"
+            "*17",
+            "*44",
+            "*45"
           ],
           "phased": false,
           "phaseSet": null,
@@ -2982,6 +2984,55 @@
         {
           "gene": "CYP2C19",
           "chromosome": "chr10",
+          "position": 94775428,
+          "dbSnpId": "rs202170044",
+          "call": "C/C",
+          "alleles": [
+            "*1",
+            "*48"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
+          "position": 94775431,
+          "dbSnpId": "rs200150287",
+          "call": "C/C",
+          "alleles": [
+            "*1",
+            "*47"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
+          "position": 94775452,
+          "dbSnpId": "rs149590953",
+          "call": "C/C",
+          "alleles": [
+            "*1",
+            "*49",
+            "*50"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
           "position": 94775453,
           "dbSnpId": "rs72552267",
           "call": "G/G",
@@ -3041,6 +3092,22 @@
           "phased": false,
           "phaseSet": null,
           "referenceAllele": "A",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
+          "position": 94780573,
+          "dbSnpId": "rs183701923",
+          "call": "C/C",
+          "alleles": [
+            "*1",
+            "*51"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
           "hasUndocumentedVariations": false,
           "warnings": []
         },
@@ -3159,6 +3226,23 @@
         {
           "gene": "CYP2C19",
           "chromosome": "chr10",
+          "position": 94842860,
+          "dbSnpId": "rs59734894",
+          "call": "C/C",
+          "alleles": [
+            "*1",
+            "*43",
+            "*44"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
           "position": 94842861,
           "dbSnpId": "rs138142612",
           "call": "G/G",
@@ -3210,7 +3294,15 @@
             "*35",
             "*39",
             "*40",
-            "*41"
+            "*41",
+            "*44",
+            "*45",
+            "*46",
+            "*47",
+            "*48",
+            "*50",
+            "*51",
+            "*52"
           ],
           "phased": false,
           "phaseSet": null,
@@ -3237,6 +3329,22 @@
         {
           "gene": "CYP2C19",
           "chromosome": "chr10",
+          "position": 94842896,
+          "dbSnpId": "rs770829708",
+          "call": "G/G",
+          "alleles": [
+            "*1",
+            "*45"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "G",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
           "position": 94842995,
           "dbSnpId": "rs113934938",
           "call": "G/G",
@@ -3247,6 +3355,38 @@
           "phased": false,
           "phaseSet": null,
           "referenceAllele": "G",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
+          "position": 94843012,
+          "dbSnpId": "rs771120274",
+          "call": "C/C",
+          "alleles": [
+            "*1",
+            "*52"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "CYP2C19",
+          "chromosome": "chr10",
+          "position": 94849959,
+          "dbSnpId": "rs1589379577",
+          "call": "A/A",
+          "alleles": [
+            "*1",
+            "*46"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "A",
           "hasUndocumentedVariations": false,
           "warnings": []
         },
@@ -3336,9 +3476,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CYP2C9": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CYP2C9",
       "chr": "chr10",
       "phased": false,
@@ -4790,7 +4930,7 @@
     "CYP2D6": {
       "alleleDefinitionVersion": null,
       "alleleDefinitionSource": "UNKNOWN",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CYP2D6",
       "chr": null,
       "phased": false,
@@ -4897,9 +5037,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CYP3A4": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CYP3A4",
       "chr": "chr7",
       "phased": false,
@@ -5698,9 +5838,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CYP3A5": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "CYP3A5",
       "chr": "chr7",
       "phased": false,
@@ -5909,7 +6049,7 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "CYP4F2": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
       "phenotypeVersion": null,
       "geneSymbol": "CYP4F2",
@@ -6311,9 +6451,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "DPYD": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "DPYD",
       "chr": "chr1",
       "phased": false,
@@ -7733,9 +7873,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "G6PD": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "G6PD",
       "chr": "chrX",
       "phased": false,
@@ -10647,7 +10787,7 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "IFNL3": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
       "phenotypeVersion": null,
       "geneSymbol": "IFNL3",
@@ -10754,7 +10894,7 @@
     "MT-RNR1": {
       "alleleDefinitionVersion": null,
       "alleleDefinitionSource": "UNKNOWN",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "MT-RNR1",
       "chr": null,
       "phased": false,
@@ -10849,9 +10989,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "NAT2": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "NAT2",
       "chr": "chr8",
       "phased": false,
@@ -11365,7 +11505,8 @@
           "call": "C/C",
           "alleles": [
             "*41",
-            "*49"
+            "*49",
+            "*76"
           ],
           "phased": false,
           "phaseSet": null,
@@ -11659,7 +11800,8 @@
             "*66",
             "*67",
             "*68",
-            "*74"
+            "*74",
+            "*76"
           ],
           "phased": false,
           "phaseSet": null,
@@ -11736,9 +11878,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "NUDT15": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "NUDT15",
       "chr": "chr13",
       "phased": false,
@@ -12144,9 +12286,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "RYR1": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "RYR1",
       "chr": "chr19",
       "phased": false,
@@ -17131,9 +17273,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "SLCO1B1": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "SLCO1B1",
       "chr": "chr12",
       "phased": false,
@@ -17812,9 +17954,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "TPMT": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "TPMT",
       "chr": "chr6",
       "phased": false,
@@ -18599,9 +18741,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "UGT1A1": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "UGT1A1",
       "chr": "chr2",
       "phased": false,
@@ -18771,7 +18913,7 @@
       "treatUndocumentedVariationsAsReference": false
     },
     "VKORC1": {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
       "phenotypeVersion": null,
       "geneSymbol": "VKORC1",
@@ -18878,9 +19020,139 @@
   },
   "unannotatedGeneCalls": [
     {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": null,
+      "geneSymbol": "APOE",
+      "chr": "chr19",
+      "phased": false,
+      "effectivelyPhased": true,
+      "callSource": "MATCHER",
+      "uncalledHaplotypes": [],
+      "messages": [
+        {
+          "rule_name": "reference-allele",
+          "version": null,
+          "matches": null,
+          "exception_type": "note",
+          "message": "The APOE E3 allele assignment is characterized by the absence of variants at the positions that are included in the underlying allele definitions."
+        }
+      ],
+      "relatedDrugs": [],
+      "sourceDiplotypes": [
+        {
+          "allele1": {
+            "gene": "APOE",
+            "name": "E3",
+            "function": null,
+            "reference": true,
+            "activityValue": null
+          },
+          "allele2": {
+            "gene": "APOE",
+            "name": "E3",
+            "function": null,
+            "reference": true,
+            "activityValue": null
+          },
+          "gene": "APOE",
+          "matchScore": 4,
+          "phenotypes": [],
+          "outsidePhenotype": false,
+          "outsidePhenotypeMismatch": null,
+          "activityScore": null,
+          "outsideActivityScore": false,
+          "outsideActivityScoreMismatch": null,
+          "variant": null,
+          "lookupKey": [],
+          "label": "E3/E3",
+          "inferred": false,
+          "inferredSourceDiplotypes": null,
+          "combination": false,
+          "diplotypeKey": {
+            "E3": 2.0
+          }
+        }
+      ],
+      "matcherComponentHaplotypes": [],
+      "matcherHomozygousComponentHaplotypes": [],
+      "recommendationDiplotypes": [
+        {
+          "allele1": {
+            "gene": "APOE",
+            "name": "E3",
+            "function": null,
+            "reference": true,
+            "activityValue": null
+          },
+          "allele2": {
+            "gene": "APOE",
+            "name": "E3",
+            "function": null,
+            "reference": true,
+            "activityValue": null
+          },
+          "gene": "APOE",
+          "matchScore": 4,
+          "phenotypes": [],
+          "outsidePhenotype": false,
+          "outsidePhenotypeMismatch": null,
+          "activityScore": null,
+          "outsideActivityScore": false,
+          "outsideActivityScoreMismatch": null,
+          "variant": null,
+          "lookupKey": [],
+          "label": "E3/E3",
+          "inferred": false,
+          "inferredSourceDiplotypes": null,
+          "combination": false,
+          "diplotypeKey": {
+            "E3": 2.0
+          }
+        }
+      ],
+      "variants": [
+        {
+          "gene": "APOE",
+          "chromosome": "chr19",
+          "position": 44908684,
+          "dbSnpId": "rs429358",
+          "call": "T/T",
+          "alleles": [
+            "E2",
+            "E4"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "T",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        },
+        {
+          "gene": "APOE",
+          "chromosome": "chr19",
+          "position": 44908822,
+          "dbSnpId": "rs7412",
+          "call": "C/C",
+          "alleles": [
+            "E2",
+            "E4"
+          ],
+          "phased": false,
+          "phaseSet": null,
+          "referenceAllele": "C",
+          "hasUndocumentedVariations": false,
+          "warnings": []
+        }
+      ],
+      "variantsOfInterest": [],
+      "hasUndocumentedVariations": false,
+      "treatUndocumentedVariationsAsReference": false
+    },
+    {
+      "alleleDefinitionVersion": "2026-12-16-15-25",
+      "alleleDefinitionSource": "CLINPGX",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "F2",
       "chr": "chr11",
       "phased": false,
@@ -18991,9 +19263,9 @@
       "treatUndocumentedVariationsAsReference": false
     },
     {
-      "alleleDefinitionVersion": "2026-07-13-11-40",
+      "alleleDefinitionVersion": "2026-12-16-15-25",
       "alleleDefinitionSource": "CLINPGX",
-      "phenotypeVersion": "2026-07-13-11-40",
+      "phenotypeVersion": "2026-12-16-15-25",
       "geneSymbol": "F5",
       "chr": "chr1",
       "phased": false,

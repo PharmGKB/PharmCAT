@@ -1,0 +1,130 @@
+{
+  "formatVersion": "2",
+  "source": "CLINPGX",
+  "version": "2026-12-16-15-25",
+  "modificationDate": "2026-11-12T00:20:42.306Z",
+  "gene": "APOE",
+  "orientation": null,
+  "chromosome": "chr19",
+  "genomeBuild": "GRCh38.p14",
+  "refSeqChromosomeId": "NC_000019.10",
+  "variants": [
+    {
+      "chromosome": "chr19",
+      "position": 44908684,
+      "cpicPosition": 44908684,
+      "rsid": "rs429358",
+      "chromosomeHgvsName": "g.44908684T>C",
+      "cpicAlleles": [
+        "C",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "T": "T"
+      },
+      "ref": "T",
+      "alts": [
+        "C"
+      ]
+    },
+    {
+      "chromosome": "chr19",
+      "position": 44908822,
+      "cpicPosition": 44908822,
+      "rsid": "rs7412",
+      "chromosomeHgvsName": "g.44908822C>T",
+      "cpicAlleles": [
+        "C",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "T": "T"
+      },
+      "ref": "C",
+      "alts": [
+        "T"
+      ]
+    }
+  ],
+  "namedAlleles": [
+    {
+      "name": "E3",
+      "id": "PA166451641",
+      "alleles": [
+        "T",
+        "C"
+      ],
+      "cpicAlleles": [
+        "T",
+        "C"
+      ],
+      "reference": true,
+      "structuralVariant": false,
+      "corePositions": [],
+      "score": 2,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "E2",
+      "id": "PA166451621",
+      "alleles": [
+        "T",
+        "T"
+      ],
+      "cpicAlleles": [
+        "T",
+        "T"
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        44908684,
+        44908822
+      ],
+      "score": 2,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "E4",
+      "id": "PA166451661",
+      "alleles": [
+        "C",
+        "C"
+      ],
+      "cpicAlleles": [
+        "C",
+        "C"
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        44908684,
+        44908822
+      ],
+      "score": 2,
+      "numCombinations": 0,
+      "numPartials": 0
+    }
+  ],
+  "singularVariants": [],
+  "positionToAlleles": {
+    "44908684": [
+      "E2",
+      "E4"
+    ],
+    "44908822": [
+      "E2",
+      "E4"
+    ]
+  },
+  "positionToLocus": {
+    "44908684": 0,
+    "44908822": 1
+  },
+  "hiddenCoreAlleles": [],
+  "suballelesMap": {}
+}

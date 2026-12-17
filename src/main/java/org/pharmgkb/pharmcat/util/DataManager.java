@@ -39,6 +39,10 @@ import org.pharmgkb.pharmcat.phenotype.model.GenePhenotype;
 import org.pharmgkb.pharmcat.reporter.MessageHelper;
 import org.pharmgkb.pharmcat.reporter.PgkbGuidelineCollection;
 import org.pharmgkb.pharmcat.reporter.model.DataSource;
+import org.pharmgkb.pharmcat.reporter.model.MessageAnnotation;
+import org.pharmgkb.pharmcat.reporter.model.PrescribingGuidanceSource;
+import org.pharmgkb.pharmcat.reporter.model.pgkb.DosingGuideline;
+import org.pharmgkb.pharmcat.reporter.model.pgkb.GuidelinePackage;
 
 
 /**
@@ -244,8 +248,29 @@ public class DataManager {
     System.out.println("Saving guidelines to " + destinationGuidanceFile);
 
     PgkbGuidelineCollection pgkbGuidelineCollection = new PgkbGuidelineCollection(downloadedGuidanceFile);
+    validateGuidanceSources(pgkbGuidelineCollection);
     pgkbGuidelineCollection.serializeToJson(destinationGuidanceFile);
     return destinationGuidanceFile;
+  }
+
+  /**
+   * Checks that every guideline matches a {@link PrescribingGuidanceSource}.  A guideline that matches none is never
+   * used, so an unrecognized source or object type (e.g. a renamed {@code objCls}) would silently drop it.
+   *
+   * @throws IllegalStateException if any guideline does not match a {@link PrescribingGuidanceSource}
+   */
+  static void validateGuidanceSources(PgkbGuidelineCollection guidelineCollection) {
+    SortedSet<String> unmatched = new TreeSet<>();
+    for (GuidelinePackage guidelinePackage : guidelineCollection.getGuidelinePackages()) {
+      DosingGuideline guideline = guidelinePackage.getGuideline();
+      if (PrescribingGuidanceSource.typeFor(guideline) == null) {
+        unmatched.add(guideline.getSource() + " " + guideline.getObjCls());
+      }
+    }
+    if (!unmatched.isEmpty()) {
+      throw new IllegalStateException("Guidelines with unrecognized source and object type: " +
+          String.join(", ", unmatched));
+    }
   }
 
 
@@ -477,7 +502,31 @@ public class DataManager {
 
   private void transformMessages(Path tsvFile, Path jsonFile) throws IOException {
     System.out.println("Saving messages to " + jsonFile);
-    DataSerializer.serializeToJson(m_dataSerializer.deserializeMessagesFromTsv(tsvFile), jsonFile);
+    List<MessageAnnotation> messages = m_dataSerializer.deserializeMessagesFromTsv(tsvFile);
+    DataSerializer.serializeToJson(messages, jsonFile);
+
+    List<String> hidden = listHiddenMessages(messages);
+    if (!hidden.isEmpty()) {
+      System.out.println();
+      System.out.println("For curators to sign off: when both match, the first message hides the second:");
+      hidden.forEach(h -> System.out.println("  " + h));
+      System.out.println();
+    }
+  }
+
+  /**
+   * Lists each pair of messages where one hides the other when both match (see {@link MessageHelper#hides}).
+   */
+  static List<String> listHiddenMessages(List<MessageAnnotation> messages) {
+    List<String> pairs = new ArrayList<>();
+    for (MessageAnnotation longer : messages) {
+      for (MessageAnnotation shorter : messages) {
+        if (MessageHelper.hides(longer, shorter)) {
+          pairs.add("\"" + longer.getName() + "\" hides \"" + shorter.getName() + "\"");
+        }
+      }
+    }
+    return pairs;
   }
 
 

@@ -135,7 +135,7 @@
     "message": "Information for rs3758581 is missing. CYP2C19*1 (formerly *1B) is defined by rs3758581 G, while CYP2C19*38 (formerly *1A) is defined by rs3758581 A."
   },
   {
-    "rule_name": "CYP2C19 *1/*2 warning",
+    "rule_name": "CYP2C19 *1/*2 rs58973490 warning ",
     "version": "1",
     "matches": {
       "gene": "CYP2C19",
@@ -167,7 +167,7 @@
       ]
     },
     "exception_type": "ambiguity",
-    "message": "The assigned genotype is *1/*2; however, *2/*11 cannot be ruled out without phased data."
+    "message": "The assigned genotype is *1/*2 (IM); however, *2/*11 (IM) cannot be ruled out without phased data."
   },
   {
     "rule_name": "CYP2C19 *1/*35 warning",
@@ -1494,7 +1494,7 @@
     "message": "The assigned genotype is *1/*45; however, *15/*45 cannot be ruled out without phased data."
   },
   {
-    "rule_name": "CYP2C19 *1/*34 warning",
+    "rule_name": "CYP2C19 *38/*40 warning",
     "version": "3",
     "matches": {
       "gene": "CYP2C19",
@@ -1503,7 +1503,7 @@
       "variantsMissing": [],
       "variant": [],
       "dips": [
-        "*1/*34"
+        "*38/*40"
       ],
       "drugs": [
         "amitriptyline",
@@ -1523,6 +1523,270 @@
       ]
     },
     "exception_type": "ambiguity",
-    "message": "The assigned genotype is *1/*34; however, *38/*40 cannot be ruled out without phased data."
+    "message": "The assigned genotype is *38/*40; however, *1/*34 cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "TPMT *1/*46 warning",
+    "version": "3",
+    "matches": {
+      "gene": "TPMT",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [],
+      "dips": [
+        "*1/*46"
+      ],
+      "drugs": [
+        "azathioprine",
+        "mercaptopurine",
+        "thioguanine"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *1/*46; however, *8/*33 cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *1/*2 rs58973490, rs12769205 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [
+        "rs58973490",
+        "rs12769205"
+      ],
+      "dips": [
+        "*1/*2"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *1/*2 (IM); however, *2/*11 (IM) or *2/*35 (PM) cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *1/*2 rs12769205 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [
+        "rs12769205"
+      ],
+      "dips": [
+        "*1/*2"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *1/*2 (IM); however, *2/*35 (PM) cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *2/*38 rs58973490 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [
+        "rs58973490"
+      ],
+      "dips": [
+        "*2/*38"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *2/*38 (IM); however, *1/*2 (IM) or *2/*11 (IM) cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *2/*38 rs12769205 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [
+        "rs12769205"
+      ],
+      "dips": [
+        "*2/*38"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *2/*38 (IM); however, *1/*2 IM or *2/*35 (PM) cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *2/*38 rs58973490, rs12769205 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [
+        "rs58973490",
+        "rs12769205"
+      ],
+      "dips": [
+        "*2/*38"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *2/*38 (IM); however, *1/*2 (IM), *2/*11 (IM) or *2/*35 (PM) cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *38/*50 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [],
+      "dips": [
+        "*38/*50"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *38/*50; however, *1/*49 cannot be ruled out without phased data."
+  },
+  {
+    "rule_name": "CYP2C19 *38/*44 warning",
+    "version": "3",
+    "matches": {
+      "gene": "CYP2C19",
+      "hapsCalled": [],
+      "hapsMissing": [],
+      "variantsMissing": [],
+      "variant": [],
+      "dips": [
+        "*38/*44"
+      ],
+      "drugs": [
+        "amitriptyline",
+        "clomipramine",
+        "imipramine",
+        "trimipramine",
+        "doxepin",
+        "sertraline",
+        "clopidogrel",
+        "escitalopram",
+        "citalopram",
+        "voriconazole",
+        "pantoprazole",
+        "omeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "mavacamten"
+      ]
+    },
+    "exception_type": "ambiguity",
+    "message": "The assigned genotype is *38/*44; however, *17/*43 cannot be ruled out without phased data."
   }
 ]

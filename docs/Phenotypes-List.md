@@ -29,6 +29,19 @@ If you are using [outside calls](/using/Outside-Call-Format), you can see how we
 </tr>
 </table>
 
+### APOE
+<table>
+<tr>
+<th style="text-align: left">Named Alleles</th>
+</tr>
+<tr>
+<td style="vertical-align: top"><ul style="padding-left: 1rem"><li>E2</li>
+<li>E3</li>
+<li>E4</li>
+</ul></td>
+</tr>
+</table>
+
 ### CACNA1S
 <table>
 <tr>
@@ -272,6 +285,16 @@ If you are using [outside calls](/using/Outside-Call-Format), you can see how we
 <li>*39</li>
 <li>*40</li>
 <li>*41</li>
+<li>*43</li>
+<li>*44</li>
+<li>*45</li>
+<li>*46</li>
+<li>*47</li>
+<li>*48</li>
+<li>*49</li>
+<li>*50</li>
+<li>*51</li>
+<li>*52</li>
 </ul></td>
 <td style="vertical-align: top"><ul style="padding-left: 1rem"><li>Indeterminate</li>
 <li>Intermediate Metabolizer</li>
@@ -1084,7 +1107,7 @@ If you are using [outside calls](/using/Outside-Call-Format), you can see how we
 <p>No recommendations available for this gene.</p>
 <table>
 <tr>
-<th style="text-align: left">Named Alleles</th>
+<th style="text-align: left">Named Variants</th>
 </tr>
 <tr>
 <td style="vertical-align: top"><ul style="padding-left: 1rem"><li>rs12979860 reference (C)</li>
@@ -1199,6 +1222,7 @@ If you are using [outside calls](/using/Outside-Call-Format), you can see how we
 <li>*73</li>
 <li>*74</li>
 <li>*75</li>
+<li>*76</li>
 </ul></td>
 <td style="vertical-align: top"><ul style="padding-left: 1rem"><li>Indeterminate</li>
 <li>Intermediate Metabolizer</li>

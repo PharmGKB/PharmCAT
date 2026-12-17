@@ -52,7 +52,8 @@ public class NamedAlleleMatcherCyp2c19Test {
 
   @Test
   void s1s2(TestInfo testInfo) throws Exception {
-    assertDiplotypePairs("*1/*2", testMatchNamedAlleles(s_env, sf_definitionFile,
+    // *2 accepts either allele at rs12769205 and rs3758581, so *2/*35 cannot be ruled out without phasing
+    assertDiplotypePairs(Lists.newArrayList("*1/*2", "*2/*35"), testMatchNamedAlleles(s_env, sf_definitionFile,
         new TestVcfBuilder(testInfo, "*1/*1")
             .variation("CYP2C19", "rs12769205", "A", "G")
             .variation("CYP2C19", "rs4244285", "G", "A")
@@ -240,7 +241,9 @@ public class NamedAlleleMatcherCyp2c19Test {
             .generate()));
 
     Path vcfFile = PathUtils.getPathToResource("org/pharmgkb/pharmcat/haplotype/cyp2c19/s4bs17rs28399504missing.vcf");
-    List<String> expectedMatches = Lists.newArrayList("*4/*4", "*4/*17", "*17/*17");
+    // this file has neither rs59734894 nor rs770829708, so *44 and *45 cannot be told apart from *17
+    List<String> expectedMatches = Lists.newArrayList("*4/*4", "*4/*17", "*4/*44", "*4/*45", "*17/*17", "*17/*44",
+        "*17/*45", "*44/*44", "*44/*45", "*45/*45");
 
     Result result = testMatchNamedAlleles(s_env, sf_definitionFile, vcfFile);
     assertDiplotypePairs(expectedMatches, result);
@@ -271,8 +274,9 @@ public class NamedAlleleMatcherCyp2c19Test {
 
   @Test
   void s2s35(TestInfo testInfo) throws Exception {
-    assertDiplotypePairs(Lists.newArrayList(), testMatchNamedAlleles(s_env, sf_definitionFile,
-        new TestVcfBuilder(testInfo, "no call")
+    // used to be a no call; *2 now accepts either allele at rs12769205 and rs3758581
+    assertDiplotypePairs("*2/*2", testMatchNamedAlleles(s_env, sf_definitionFile,
+        new TestVcfBuilder(testInfo, "*2/*2")
             .variation("CYP2C19", "rs12769205", "A", "G")
             .variation("CYP2C19", "rs4244285", "A", "A")
             .generate()));

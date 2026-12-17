@@ -3,7 +3,7 @@
     "namedAlleleMatcherVersion": "2.0.0",
     "genomeBuild": "GRCh38.p14",
     "inputFilename": "pharmcat.example.vcf",
-    "timestamp": "2026-07-13T22:32:25.984Z",
+    "timestamp": "2026-12-17T00:19:27Z",
     "topCandidatesOnly": true,
     "findCombinations": false,
     "callCyp2d": false,
@@ -13,7 +13,7 @@
   "results": [
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr4",
       "gene": "ABCG2",
       "diplotypes": [
@@ -119,7 +119,126 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
+      "chromosome": "chr19",
+      "gene": "APOE",
+      "diplotypes": [
+        {
+          "name": "E3/E3",
+          "haplotype1": {
+            "name": "E3",
+            "haplotype": {
+              "name": "E3",
+              "id": "PA166451641",
+              "alleles": [
+                "T",
+                "C"
+              ],
+              "cpicAlleles": [
+                "T",
+                "C"
+              ],
+              "reference": true,
+              "structuralVariant": false,
+              "corePositions": [],
+              "score": 2,
+              "numCombinations": 0,
+              "numPartials": 0
+            },
+            "sequences": [
+              "44908684:T;44908822:C;"
+            ]
+          },
+          "haplotype2": {
+            "name": "E3",
+            "haplotype": {
+              "name": "E3",
+              "id": "PA166451641",
+              "alleles": [
+                "T",
+                "C"
+              ],
+              "cpicAlleles": [
+                "T",
+                "C"
+              ],
+              "reference": true,
+              "structuralVariant": false,
+              "corePositions": [],
+              "score": 2,
+              "numCombinations": 0,
+              "numPartials": 0
+            },
+            "sequences": [
+              "44908684:T;44908822:C;"
+            ]
+          },
+          "score": 4
+        }
+      ],
+      "haplotypes": [
+        {
+          "name": "E3",
+          "haplotype": {
+            "name": "E3",
+            "id": "PA166451641",
+            "alleles": [
+              "T",
+              "C"
+            ],
+            "cpicAlleles": [
+              "T",
+              "C"
+            ],
+            "reference": true,
+            "structuralVariant": false,
+            "corePositions": [],
+            "score": 2,
+            "numCombinations": 0,
+            "numPartials": 0
+          },
+          "sequences": [
+            "44908684:T;44908822:C;"
+          ]
+        }
+      ],
+      "haplotypeMatches": [],
+      "phased": false,
+      "variants": [
+        {
+          "position": 44908684,
+          "rsid": "rs429358",
+          "vcfCall": "T/T",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
+          "position": 44908822,
+          "rsid": "rs7412",
+          "vcfCall": "C/C",
+          "phased": false,
+          "phaseSet": null
+        }
+      ],
+      "variantsOfInterest": [],
+      "matchData": {
+        "missingPositions": [],
+        "positionsWithUndocumentedVariations": [],
+        "treatUndocumentedVariationsAsReference": false,
+        "phased": false,
+        "phaseSets": {},
+        "posToPhaseSet": {},
+        "homozygous": true,
+        "effectivelyPhased": true,
+        "missingRequiredPositions": [],
+        "missingAmp1Positions": []
+      },
+      "uncallableHaplotypes": [],
+      "warnings": []
+    },
+    {
+      "source": "CLINPGX",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr1",
       "gene": "CACNA1S",
       "diplotypes": [
@@ -238,7 +357,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr7",
       "gene": "CFTR",
       "diplotypes": [
@@ -1540,7 +1659,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr19",
       "gene": "CYP2B6",
       "diplotypes": [
@@ -2257,7 +2376,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr10",
       "gene": "CYP2C19",
       "diplotypes": [
@@ -2284,10 +2403,14 @@
                 "A",
                 "T",
                 "A",
+                "C",
+                "C",
+                "C",
                 "G",
                 "G",
                 "G",
                 "A",
+                "C",
                 "G",
                 "G",
                 "G",
@@ -2295,10 +2418,14 @@
                 "G",
                 "G",
                 "T",
+                "C",
                 "G",
                 "A",
                 "G",
                 "G",
+                "G",
+                "C",
+                "A",
                 "C",
                 "C",
                 "C",
@@ -2321,10 +2448,14 @@
                 "A",
                 "T",
                 "A",
+                "C",
+                "C",
+                "C",
                 "G",
                 "G",
                 "G",
                 "A",
+                "C",
                 "G",
                 "G",
                 "G",
@@ -2332,10 +2463,14 @@
                 "G",
                 "G",
                 "T",
+                "C",
                 "G",
                 "A",
                 "G",
                 "G",
+                "G",
+                "C",
+                "A",
                 "C",
                 "C",
                 "C",
@@ -2345,12 +2480,12 @@
               "reference": true,
               "structuralVariant": false,
               "corePositions": [],
-              "score": 35,
+              "score": 43,
               "numCombinations": 0,
               "numPartials": 0
             },
             "sequences": [
-              "94761900:C;94762706:A;94762712:C;94762715:T;94762755:T;94762760:A;94762788:A;94762856:A;94775106:C;94775121:C;94775160:G;94775185:A;94775367:A;94775416:T;94775423:A;94775453:G;94775489:G;94775507:G;94780544:A;94780574:G;94780579:G;94780653:G;94781858:C;94781859:G;94781944:G;94781999:T;94842861:G;94842866:A;94842879:G;94842995:G;94849995:C;94852738:C;94852765:C;94852785:C;94852914:A;"
+              "94761900:C;94762706:A;94762712:C;94762715:T;94762755:T;94762760:A;94762788:A;94762856:A;94775106:C;94775121:C;94775160:G;94775185:A;94775367:A;94775416:T;94775423:A;94775428:C;94775431:C;94775452:C;94775453:G;94775489:G;94775507:G;94780544:A;94780573:C;94780574:G;94780579:G;94780653:G;94781858:C;94781859:G;94781944:G;94781999:T;94842860:C;94842861:G;94842866:A;94842879:G;94842896:G;94842995:G;94843012:C;94849959:A;94849995:C;94852738:C;94852765:C;94852785:C;94852914:A;"
             ]
           },
           "haplotype2": {
@@ -2374,10 +2509,14 @@
                 "A",
                 "T",
                 "A",
+                "C",
+                "C",
+                "C",
                 "G",
                 "G",
                 "G",
                 "A",
+                "C",
                 "G",
                 "G",
                 "G",
@@ -2385,10 +2524,14 @@
                 "G",
                 "G",
                 "T",
+                "C",
                 "G",
                 "A",
                 "G",
                 "G",
+                "G",
+                "C",
+                "A",
                 "C",
                 "C",
                 "C",
@@ -2411,10 +2554,14 @@
                 "A",
                 "T",
                 "A",
+                "C",
+                "C",
+                "C",
                 "G",
                 "G",
                 "G",
                 "A",
+                "C",
                 "G",
                 "G",
                 "G",
@@ -2422,10 +2569,14 @@
                 "G",
                 "G",
                 "T",
+                "C",
                 "G",
                 "A",
                 "G",
                 "G",
+                "G",
+                "C",
+                "A",
                 "C",
                 "C",
                 "C",
@@ -2435,15 +2586,15 @@
               "reference": true,
               "structuralVariant": false,
               "corePositions": [],
-              "score": 35,
+              "score": 43,
               "numCombinations": 0,
               "numPartials": 0
             },
             "sequences": [
-              "94761900:C;94762706:A;94762712:C;94762715:T;94762755:T;94762760:A;94762788:A;94762856:A;94775106:C;94775121:C;94775160:G;94775185:A;94775367:A;94775416:T;94775423:A;94775453:G;94775489:G;94775507:G;94780544:A;94780574:G;94780579:G;94780653:G;94781858:C;94781859:G;94781944:G;94781999:T;94842861:G;94842866:A;94842879:G;94842995:G;94849995:C;94852738:C;94852765:C;94852785:C;94852914:A;"
+              "94761900:C;94762706:A;94762712:C;94762715:T;94762755:T;94762760:A;94762788:A;94762856:A;94775106:C;94775121:C;94775160:G;94775185:A;94775367:A;94775416:T;94775423:A;94775428:C;94775431:C;94775452:C;94775453:G;94775489:G;94775507:G;94780544:A;94780573:C;94780574:G;94780579:G;94780653:G;94781858:C;94781859:G;94781944:G;94781999:T;94842860:C;94842861:G;94842866:A;94842879:G;94842896:G;94842995:G;94843012:C;94849959:A;94849995:C;94852738:C;94852765:C;94852785:C;94852914:A;"
             ]
           },
-          "score": 70
+          "score": 86
         }
       ],
       "haplotypes": [
@@ -2468,10 +2619,14 @@
               "A",
               "T",
               "A",
+              "C",
+              "C",
+              "C",
               "G",
               "G",
               "G",
               "A",
+              "C",
               "G",
               "G",
               "G",
@@ -2479,10 +2634,14 @@
               "G",
               "G",
               "T",
+              "C",
               "G",
               "A",
               "G",
               "G",
+              "G",
+              "C",
+              "A",
               "C",
               "C",
               "C",
@@ -2505,10 +2664,14 @@
               "A",
               "T",
               "A",
+              "C",
+              "C",
+              "C",
               "G",
               "G",
               "G",
               "A",
+              "C",
               "G",
               "G",
               "G",
@@ -2516,10 +2679,14 @@
               "G",
               "G",
               "T",
+              "C",
               "G",
               "A",
               "G",
               "G",
+              "G",
+              "C",
+              "A",
               "C",
               "C",
               "C",
@@ -2529,12 +2696,12 @@
             "reference": true,
             "structuralVariant": false,
             "corePositions": [],
-            "score": 35,
+            "score": 43,
             "numCombinations": 0,
             "numPartials": 0
           },
           "sequences": [
-            "94761900:C;94762706:A;94762712:C;94762715:T;94762755:T;94762760:A;94762788:A;94762856:A;94775106:C;94775121:C;94775160:G;94775185:A;94775367:A;94775416:T;94775423:A;94775453:G;94775489:G;94775507:G;94780544:A;94780574:G;94780579:G;94780653:G;94781858:C;94781859:G;94781944:G;94781999:T;94842861:G;94842866:A;94842879:G;94842995:G;94849995:C;94852738:C;94852765:C;94852785:C;94852914:A;"
+            "94761900:C;94762706:A;94762712:C;94762715:T;94762755:T;94762760:A;94762788:A;94762856:A;94775106:C;94775121:C;94775160:G;94775185:A;94775367:A;94775416:T;94775423:A;94775428:C;94775431:C;94775452:C;94775453:G;94775489:G;94775507:G;94780544:A;94780573:C;94780574:G;94780579:G;94780653:G;94781858:C;94781859:G;94781944:G;94781999:T;94842860:C;94842861:G;94842866:A;94842879:G;94842896:G;94842995:G;94843012:C;94849959:A;94849995:C;94852738:C;94852765:C;94852785:C;94852914:A;"
           ]
         }
       ],
@@ -2647,6 +2814,27 @@
           "phaseSet": null
         },
         {
+          "position": 94775428,
+          "rsid": "rs202170044",
+          "vcfCall": "C/C",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
+          "position": 94775431,
+          "rsid": "rs200150287",
+          "vcfCall": "C/C",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
+          "position": 94775452,
+          "rsid": "rs149590953",
+          "vcfCall": "C/C",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
           "position": 94775453,
           "rsid": "rs72552267",
           "vcfCall": "G/G",
@@ -2671,6 +2859,13 @@
           "position": 94780544,
           "rsid": "rs57700608",
           "vcfCall": "A/A",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
+          "position": 94780573,
+          "rsid": "rs183701923",
+          "vcfCall": "C/C",
           "phased": false,
           "phaseSet": null
         },
@@ -2724,6 +2919,13 @@
           "phaseSet": null
         },
         {
+          "position": 94842860,
+          "rsid": "rs59734894",
+          "vcfCall": "C/C",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
           "position": 94842861,
           "rsid": "rs138142612",
           "vcfCall": "G/G",
@@ -2745,9 +2947,30 @@
           "phaseSet": null
         },
         {
+          "position": 94842896,
+          "rsid": "rs770829708",
+          "vcfCall": "G/G",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
           "position": 94842995,
           "rsid": "rs113934938",
           "vcfCall": "G/G",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
+          "position": 94843012,
+          "rsid": "rs771120274",
+          "vcfCall": "C/C",
+          "phased": false,
+          "phaseSet": null
+        },
+        {
+          "position": 94849959,
+          "rsid": "rs1589379577",
+          "vcfCall": "A/A",
           "phased": false,
           "phaseSet": null
         },
@@ -2805,7 +3028,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr10",
       "gene": "CYP2C9",
       "diplotypes": [
@@ -4050,7 +4273,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr7",
       "gene": "CYP3A4",
       "diplotypes": [
@@ -4741,7 +4964,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr7",
       "gene": "CYP3A5",
       "diplotypes": [
@@ -4925,7 +5148,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr19",
       "gene": "CYP4F2",
       "diplotypes": [
@@ -5278,7 +5501,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr1",
       "gene": "DPYD",
       "diplotypes": [
@@ -6450,7 +6673,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr11",
       "gene": "F2",
       "diplotypes": [
@@ -6556,7 +6779,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr1",
       "gene": "F5",
       "diplotypes": [
@@ -6662,7 +6885,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chrX",
       "gene": "G6PD",
       "diplotypes": [
@@ -8978,7 +9201,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr19",
       "gene": "IFNL3",
       "diplotypes": [
@@ -9084,7 +9307,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr8",
       "gene": "NAT2",
       "diplotypes": [
@@ -9788,7 +10011,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr13",
       "gene": "NUDT15",
       "diplotypes": [
@@ -10141,7 +10364,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr19",
       "gene": "RYR1",
       "diplotypes": [
@@ -14381,7 +14604,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr12",
       "gene": "SLCO1B1",
       "diplotypes": [
@@ -14929,7 +15152,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr6",
       "gene": "TPMT",
       "diplotypes": [
@@ -15607,7 +15830,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr2",
       "gene": "UGT1A1",
       "diplotypes": [
@@ -15752,7 +15975,7 @@
     },
     {
       "source": "CLINPGX",
-      "version": "2026-07-13-11-40",
+      "version": "2026-12-16-15-25",
       "chromosome": "chr16",
       "gene": "VKORC1",
       "diplotypes": [

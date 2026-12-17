@@ -1,4 +1,4 @@
-PharmCAT v3.3.0-8-g8ff5870f
+PharmCAT v3.4.0-52-g7f731cc8
 Gene	Source Diplotype	Phenotype	Activity Score	Haplotype 1	Haplotype 1 Function	Haplotype 1 Activity Value	Haplotype 2	Haplotype 2 Function	Haplotype 2 Activity Value	Outside Call	Match Score	Missing positions	Recommendation Lookup Diplotype	Recommendation Lookup Phenotype	Recommendation Lookup Activity Score
 RYR1	Reference/Reference	Uncertain Susceptibility		Reference	Normal function		Reference	Normal function		no	638	no	Reference/Reference	Uncertain Susceptibility	
 VKORC1	rs9923231 reference (C)/rs9923231 reference (C)			rs9923231 reference (C)	null		rs9923231 reference (C)	null		no	2	no	rs9923231 reference (C)/rs9923231 reference (C)		
@@ -6,7 +6,7 @@ G6PD	B (reference)/B (reference)	Normal		B (reference)	IV/Normal		B (reference)	
 TPMT	*1/*1	Normal Metabolizer		*1	Normal function		*1	Normal function		no	90	no	*1/*1	Normal Metabolizer	
 UGT1A1	*1/*1	Normal Metabolizer		*1	Normal function		*1	Normal function		no	8	no	*1/*1	Normal Metabolizer	
 CYP4F2	*1/*1			*1	null		*1	null		no	40	no	*1/*1		
-CYP2C19	*38/*38	Normal Metabolizer		*38	Normal function		*38	Normal function		no	70	no	*38/*38	Normal Metabolizer	
+CYP2C19	*38/*38	Normal Metabolizer		*38	Normal function		*38	Normal function		no	86	no	*38/*38	Normal Metabolizer	
 CYP3A4	*1/*1	Normal Metabolizer		*1	Normal function		*1	Normal function		no	92	no	*1/*1	Normal Metabolizer	
 CYP3A5	*1/*1	Normal Metabolizer		*1	Normal function		*1	Normal function		no	14	no	*1/*1	Normal Metabolizer	
 CYP2C9	*1/*1	Normal Metabolizer	2.0	*1	Normal function	1.0	*1	Normal function	1.0	no	176	no	*1/*1	Normal Metabolizer	2.0
@@ -20,5 +20,6 @@ NUDT15	*1/*1	Normal Metabolizer		*1	Normal function		*1	Normal function		no	40	n
 IFNL3	rs12979860 reference (C)/rs12979860 reference (C)			rs12979860 reference (C)	null		rs12979860 reference (C)	null		no	2	no	rs12979860 reference (C)/rs12979860 reference (C)		
 CFTR	ivacaftor non-responsive CFTR sequence/ivacaftor non-responsive CFTR sequence	ivacaftor non-responsive in CF patients		ivacaftor non-responsive CFTR sequence	ivacaftor non-responsive		ivacaftor non-responsive CFTR sequence	ivacaftor non-responsive		no	186	no	ivacaftor non-responsive CFTR sequence/ivacaftor non-responsive CFTR sequence	ivacaftor non-responsive in CF patients	
 ABCG2	rs2231142 reference (G)/rs2231142 reference (G)	Normal Function		rs2231142 reference (G)	Normal function		rs2231142 reference (G)	Normal function		no	2	no	rs2231142 reference (G)/rs2231142 reference (G)	Normal Function	
+APOE	E3/E3			E3	null		E3	null		no	4	no			
 F2	rs1799963 reference (G)/rs1799963 reference (G)	 		rs1799963 reference (G)	Prothrombin 20210A negative		rs1799963 reference (G)	Prothrombin 20210A negative		no	2	no			
 F5	rs6025 reference (C)/rs6025 reference (C)	 		rs6025 reference (C)	Factor V Leiden negative		rs6025 reference (C)	Factor V Leiden negative		no	2	no			

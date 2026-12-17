@@ -10,10 +10,10 @@ import org.pharmgkb.pharmcat.reporter.model.pgkb.DosingGuideline;
  * This enum represents the different sources of prescribing guidance
  */
 public enum PrescribingGuidanceSource {
-  CPIC_GUIDELINE("CPIC Guideline Annotation", "cpic-guideline", DataSource.CPIC, DataSource.CPIC, "Guideline Annotation"),
-  DPWG_GUIDELINE("DPWG Guideline Annotation", "dpwg-guideline", DataSource.DPWG, DataSource.DPWG, "Guideline Annotation"),
-  FDA_LABEL("FDA Label Annotation", "fda-label", DataSource.CPIC, DataSource.FDA, "Label Annotation"),
-  FDA_ASSOC("FDA PGx Association", "fda-assoc", DataSource.CPIC, DataSource.FDA, "PGx Association");
+  CPIC_GUIDELINE("CPIC Guideline Annotation", "cpic-guideline", DataSource.CPIC, DataSource.CPIC, "GuidelineAnnotation"),
+  DPWG_GUIDELINE("DPWG Guideline Annotation", "dpwg-guideline", DataSource.DPWG, DataSource.DPWG, "GuidelineAnnotation"),
+  FDA_LABEL("FDA Label Annotation", "fda-label", DataSource.CPIC, DataSource.FDA, "LabelAnnotation"),
+  FDA_ASSOC("FDA PGx Association", "fda-assoc", DataSource.CPIC, DataSource.FDA, "PgxAssociation");
 
   private final String displayName;
   private final String codeName;

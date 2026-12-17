@@ -756,11 +756,12 @@ class PipelineTest {
         .count());
 
     testWrapper.testAnyMatchFromSource("amitriptyline", PrescribingGuidanceSource.CPIC_GUIDELINE);
-    // the variant is hom, so the ambiguity message should not apply and, thus, no matching messages
-    testWrapper.testMessageCountForDrug(PrescribingGuidanceSource.CPIC_GUIDELINE, "amitriptyline", 0);
+    // rs58973490 is hom, so its ambiguity message should not apply, but rs12769205 is het, so its message does
+    testWrapper.testMessageCountForDrug(PrescribingGuidanceSource.CPIC_GUIDELINE, "amitriptyline", 1);
 
     // CYP2C19 reference is *38, not *1, so should not have a reference message
-    testWrapper.testMessageCountForGene("CYP2C19", 0);
+    testWrapper.testMessageCountForGene("CYP2C19", 1);
+    testWrapper.testGeneHasMessage("CYP2C19", "CYP2C19 *1/*2 rs12769205 warning");
   }
 
   @Test
@@ -820,8 +821,8 @@ class PipelineTest {
   void testCyp2c19noCall(TestInfo testInfo) throws Exception {
     PipelineWrapper testWrapper = new PipelineWrapper(testInfo, false);
     testWrapper.getVcfBuilder()
-        .variation("CYP2C19", "rs12769205", "A", "G")
-        .variation("CYP2C19", "rs4244285", "A", "A");
+        .variation("CYP2C19", "rs12248560", "T", "T")
+        .missing("CYP2C19", "rs28399504");
     testWrapper.executeWithOutsideCalls(s_otherOutsideCallFilePath);
 
     testWrapper.testNotCalledByMatcher("CYP2C19");

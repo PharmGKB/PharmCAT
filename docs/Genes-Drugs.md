@@ -18,6 +18,7 @@ match them to known allele definitions.
 | Gene | CPIC | DPWG |
 | :--- | :---: | :---: |
 | [ABCG2](/Phenotypes-List#abcg2) | :heavy_check_mark: | :heavy_check_mark: |
+| [APOE](/Phenotypes-List#apoe) |  |  |
 | [CACNA1S](/Phenotypes-List#cacna1s) | :heavy_check_mark: |  |
 | [CFTR](/Phenotypes-List#cftr) | :heavy_check_mark: |  |
 | [CYP2B6](/Phenotypes-List#cyp2b6) | :heavy_check_mark: | :heavy_check_mark: |
@@ -65,20 +66,21 @@ HLA calls, respectively, using sequencing data.
 
 ## Drugs
 
-The following table lists the 197 drugs for which PharmCAT has recommendations for, along with their sources.
+The following table lists the 203 drugs for which PharmCAT has recommendations for, along with their sources.
 
 | Drug | CPIC | DPWG | FDA Label | FDA PGx Assoc |
 | :--- | :---: | :---: | :---: | :---: |
 | Ascorbic acid (vitamin C), combinations |  |  | :heavy_check_mark: |  |
-| Ascorbic acid (vitamin C), plain |  |  | :heavy_check_mark: |  |
 | abacavir | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | abrocitinib |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | acenocoumarol |  | :heavy_check_mark: |  |  |
 | acetaminophen / caffeine / dihydrocodeine |  |  | :heavy_check_mark: |  |
+| aducanumab |  |  | :heavy_check_mark: |  |
+| aficamten |  |  |  | :heavy_check_mark: |
 | allopurinol | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | amifampridine |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | amifampridine phosphate |  |  | :heavy_check_mark: | :heavy_check_mark: |
-| amikacin | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| amikacin | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | amitriptyline | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | amoxapine |  |  |  | :heavy_check_mark: |
 | amphetamine |  |  |  | :heavy_check_mark: |
@@ -112,16 +114,17 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | dabrafenib |  |  | :heavy_check_mark: |  |
 | dapsone | :heavy_check_mark: |  | :heavy_check_mark: |  |
 | darifenacin |  |  |  | :heavy_check_mark: |
-| desflurane | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| desflurane | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | desipramine | :heavy_check_mark: |  |  | :heavy_check_mark: |
-| deuruxolitinib |  |  | :heavy_check_mark: |  |
+| deuruxolitinib |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | deutetrabenazine |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | dexlansoprazole | :heavy_check_mark: |  |  | :heavy_check_mark: |
 | dextromethorphan / quinidine |  |  | :heavy_check_mark: |  |
-| dextromethorphan hydrobromide / bupropion hydrochloride |  |  | :heavy_check_mark: |  |
+| dextromethorphan hydrobromide / bupropion hydrochloride |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | diazepam |  |  |  | :heavy_check_mark: |
 | dibekacin | :heavy_check_mark: |  |  |  |
 | dolutegravir |  |  |  | :heavy_check_mark: |
+| donanemab |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | donepezil |  |  |  | :heavy_check_mark: |
 | doxepin | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | dronabinol |  |  | :heavy_check_mark: | :heavy_check_mark: |
@@ -134,11 +137,12 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | escitalopram | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | esomeprazole |  |  |  | :heavy_check_mark: |
 | ethinyl estradiol / norelgestromin |  |  | :heavy_check_mark: |  |
+| etrasimod |  |  |  | :heavy_check_mark: |
 | fesoterodine |  |  |  | :heavy_check_mark: |
-| flecainide |  | :heavy_check_mark: |  |  |
+| flecainide |  | :heavy_check_mark: |  | :heavy_check_mark: |
 | flibanserin |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | flucloxacillin |  | :heavy_check_mark: |  |  |
-| flucytosine |  | :heavy_check_mark: |  |  |
+| flucytosine |  | :heavy_check_mark: |  | :heavy_check_mark: |
 | fluorouracil | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | fluoxetine |  |  | :heavy_check_mark: |  |
 | fluoxetine / olanzapine |  |  | :heavy_check_mark: |  |
@@ -149,7 +153,7 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | fosphenytoin | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | galantamine |  |  |  | :heavy_check_mark: |
 | gefitinib |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| gentamicin | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| gentamicin | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | glimepiride |  |  | :heavy_check_mark: |  |
 | glipizide |  |  | :heavy_check_mark: |  |
 | glyburide |  |  | :heavy_check_mark: |  |
@@ -162,12 +166,13 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | iloperidone |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | imipramine | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | irinotecan |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| isoflurane | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| isoflurane | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | isoniazid |  |  |  | :heavy_check_mark: |
 | ivacaftor | :heavy_check_mark: |  | :heavy_check_mark: |  |
 | kanamycin | :heavy_check_mark: |  |  |  |
-| lamotrigine |  | :heavy_check_mark: | :heavy_check_mark: |  |
+| lamotrigine |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | lansoprazole | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
+| lecanemab |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | lesinurad |  |  | :heavy_check_mark: |  |
 | lidocaine / prilocaine |  |  | :heavy_check_mark: |  |
 | lidocaine and tetracaine |  |  | :heavy_check_mark: |  |
@@ -184,12 +189,13 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | methylene blue | :heavy_check_mark: |  | :heavy_check_mark: |  |
 | metoclopramide |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | metoprolol | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
+| milsaperidone |  |  |  | :heavy_check_mark: |
 | mirabegron |  |  |  | :heavy_check_mark: |
 | moviprep |  |  | :heavy_check_mark: |  |
 | nalidixic acid |  |  | :heavy_check_mark: |  |
 | nateglinide |  |  |  | :heavy_check_mark: |
 | nebivolol |  |  |  | :heavy_check_mark: |
-| neomycin | :heavy_check_mark: |  |  |  |
+| neomycin | :heavy_check_mark: |  |  | :heavy_check_mark: |
 | netilmicin | :heavy_check_mark: |  |  |  |
 | nilotinib |  |  |  | :heavy_check_mark: |
 | nitrofurantoin | :heavy_check_mark: |  | :heavy_check_mark: |  |
@@ -213,7 +219,7 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | piroxicam | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | pitavastatin | :heavy_check_mark: |  |  |  |
 | pitolisant |  |  | :heavy_check_mark: | :heavy_check_mark: |
-| plazomicin | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| plazomicin | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | pravastatin | :heavy_check_mark: |  |  |  |
 | primaquine | :heavy_check_mark: |  | :heavy_check_mark: |  |
 | procainamide |  |  |  | :heavy_check_mark: |
@@ -231,15 +237,14 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | ropivacaine |  |  | :heavy_check_mark: |  |
 | rosuvastatin | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | sacituzumab govitecan |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| seladelpar |  |  | :heavy_check_mark: |  |
+| seladelpar |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | sertraline | :heavy_check_mark: | :heavy_check_mark: |  |  |
-| sevoflurane | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| sevoflurane | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | simvastatin | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | siponimod |  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
-| sodium ascorbate |  |  | :heavy_check_mark: |  |
 | sodium nitrite |  |  | :heavy_check_mark: |  |
-| streptomycin | :heavy_check_mark: |  | :heavy_check_mark: |  |
-| succinylcholine | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| streptomycin | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
+| succinylcholine | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | sulfamethoxazole / trimethoprim |  |  |  | :heavy_check_mark: |
 | sulfasalazine |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | tacrolimus | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
@@ -251,7 +256,7 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | tetrabenazine |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | thioguanine | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | thioridazine |  |  | :heavy_check_mark: | :heavy_check_mark: |
-| tobramycin | :heavy_check_mark: |  | :heavy_check_mark: |  |
+| tobramycin | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | tolazamide |  |  | :heavy_check_mark: |  |
 | tolbutamide |  |  | :heavy_check_mark: |  |
 | tolterodine |  |  |  | :heavy_check_mark: |
@@ -262,8 +267,10 @@ The following table lists the 197 drugs for which PharmCAT has recommendations f
 | valbenazine |  |  | :heavy_check_mark: | :heavy_check_mark: |
 | venlafaxine | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | viloxazine |  |  |  | :heavy_check_mark: |
+| vitamin c |  |  | :heavy_check_mark: |  |
 | voriconazole | :heavy_check_mark: | :heavy_check_mark: |  | :heavy_check_mark: |
 | vortioxetine | :heavy_check_mark: |  | :heavy_check_mark: | :heavy_check_mark: |
 | warfarin | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| xanomeline / trospium |  |  |  | :heavy_check_mark: |
 | zuclopenthixol |  | :heavy_check_mark: |  |  |
 

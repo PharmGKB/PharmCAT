@@ -9252,5 +9252,75 @@
     "hgvs": "NC_000010.11:g.94981250C>G",
     "position": 9.498125E7,
     "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94775428C%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94775428C>T",
+    "position": 9.4775428E7,
+    "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94775431C%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94775431C>T",
+    "position": 9.4775431E7,
+    "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94775452C%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94775452C>T",
+    "position": 9.4775452E7,
+    "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94780573C%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94780573C>T",
+    "position": 9.4780573E7,
+    "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94842860C%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94842860C>T",
+    "position": 9.484286E7,
+    "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94842896G%3EC/vcf": {
+    "alt": "C",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94842896G>C",
+    "position": 9.4842896E7,
+    "ref": "G"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94843012C%3EA/vcf": {
+    "alt": "A",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94843012C>A",
+    "position": 9.4843012E7,
+    "ref": "C"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000010.11%3Ag.94849959A%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr10",
+    "hgvs": "NC_000010.11:g.94849959A>T",
+    "position": 9.4849959E7,
+    "ref": "A"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000019.10%3Ag.44908684T%3EC/vcf": {
+    "alt": "C",
+    "chrom": "chr19",
+    "hgvs": "NC_000019.10:g.44908684T>C",
+    "position": 4.4908684E7,
+    "ref": "T"
+  },
+  "https://api.clinpgx.org/v1/pharmcat/hgvs/NC_000019.10%3Ag.44908822C%3ET/vcf": {
+    "alt": "T",
+    "chrom": "chr19",
+    "hgvs": "NC_000019.10:g.44908822C>T",
+    "position": 4.4908822E7,
+    "ref": "C"
   }
 }
