@@ -26,6 +26,7 @@ import org.jsoup.select.Elements;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.pharmgkb.common.util.PathUtils;
@@ -710,6 +711,25 @@ class PipelineTest {
         .count());
 
     testWrapper.testMessageCountForDrug(PrescribingGuidanceSource.CPIC_GUIDELINE, "amitriptyline", 1);
+  }
+
+  /**
+   * APOE E4/E4 should get the FDA label recommendation for aducanumab, which is looked up by allele count
+   * ({@code {"APOE": {"E4": 2}}}).
+   */
+  @Test
+  @Disabled("APOE has no phenotype data, so it gets no gene report and aducanumab never matches")
+  void testApoeE4E4Aducanumab(TestInfo testInfo) throws Exception {
+    PipelineWrapper testWrapper = new PipelineWrapper(testInfo, false);
+    testWrapper.getVcfBuilder()
+        .variation("APOE", "rs429358", "C", "C")
+        .variation("APOE", "rs7412", "C", "C");
+    testWrapper.execute();
+
+    assertNotNull(testWrapper.getContext().getGeneReport("APOE"), "APOE has no gene report");
+    testWrapper.testCalledByMatcher("APOE");
+    testWrapper.testPrintCalls("APOE", "E4/E4");
+    testWrapper.testMatchedAnnotations("aducanumab", PrescribingGuidanceSource.FDA_LABEL, 1);
   }
 
   /**
