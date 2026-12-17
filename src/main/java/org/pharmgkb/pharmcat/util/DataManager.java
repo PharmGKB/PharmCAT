@@ -598,7 +598,7 @@ public class DataManager {
     for (NamedAllele namedAllele : definitionFile.getNamedAlleles()) {
       InternalWrapper.forceReinitialize(namedAllele, definitionFile.getVariants());
       if (namedAllele.getWobblePositions().size()  > 1) {
-        throw new IllegalStateException("Multiple wobbles on " + definitionFile.getGeneSymbol() + " " +
+        printWarning("Multiple wobbles on " + definitionFile.getGeneSymbol() + " " +
             namedAllele.getName() + " (" + namedAllele.getWobblePositions().size() + " wobbles)");
       }
     }
