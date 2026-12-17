@@ -1,3 +1,5 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
   id 'java'
   id 'application'
@@ -181,6 +183,32 @@ shadowJar {
   }
   archiveBaseName = project.ext.archiveBaseName
   archiveFileName = project.ext.archiveBaseName + "-" + project.ext.version + "-all.jar";
+}
+
+// A jar for embedding PharmCAT in an application that supplies its own logging (an SLF4J 2.x API and provider).
+// It includes no logging implementation or API, so it is not runnable on its own.
+tasks.register('noLogbackJar', ShadowJar) {
+  group = 'build'
+  description = 'Assembles a jar with dependencies but no logging libraries, for embedding.'
+  from sourceSets.main.output
+  configurations = [project.configurations.runtimeClasspath]
+  dependencies {
+    exclude(dependency('ch.qos.logback:logback-classic'))
+    exclude(dependency('ch.qos.logback:logback-core'))
+    exclude(dependency('org.apache.logging.log4j:log4j-to-slf4j'))
+    exclude(dependency('org.apache.logging.log4j:log4j-api'))
+    exclude(dependency('org.slf4j:slf4j-api'))
+  }
+  exclude 'logback.xml'
+  // shadowJar gets these by default, but a ShadowJar task registered by hand does not
+  exclude 'module-info.class', 'META-INF/versions/**/module-info.class', 'META-INF/INDEX.LIST',
+      'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+  manifest {
+    attributes 'Implementation-Title': project.name
+    attributes 'Implementation-Version': project.ext.version
+  }
+  archiveBaseName = project.ext.archiveBaseName
+  archiveFileName = project.ext.archiveBaseName + "-" + project.ext.version + "-no-logback.jar"
 }
 
 tasks.withType(Javadoc).configureEach {
