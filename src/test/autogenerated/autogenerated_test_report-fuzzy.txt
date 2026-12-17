@@ -1,27 +1,43 @@
-# tests    = 37,728
-# passed   = 37,604
-# warnings = 0
-# failed   = 124
-# no alts & no match   = 122
-# with alts & no match = 2
+# files     = 39,559
+# tests     = 39,416 (unique genotypes)
+# passed    = 39,294
+# ambiguous = 122
+# warnings  = 0
+# failed    = 0
+# no alts & no match   = 0
+# with alts & no match = 0
 
-| Gene       | Warnings | Failures |
-| ---------- | -------- | -------- |
-| ABCG2      |       0  |       0  |
-| CACNA1S    |       0  |       0  |
-| CFTR       |       0  |       0  |
-| CYP2B6     |       0  |       0  |
-| CYP2C19    |       0  |       0  |
-| CYP2C9     |       0  |       0  |
-| CYP3A4     |       0  |       0  |
-| CYP3A5     |       0  |       0  |
-| CYP4F2     |       0  |       0  |
-| DPYD       |       0  |       0  |
-| G6PD       |       0  |       0  |
-| IFNL3      |       0  |       0  |
-| NAT2       |       0  |      33  |
-| NUDT15     |       0  |       0  |
-| SLCO1B1    |       0  |      91  |
-| TPMT       |       0  |       0  |
-| UGT1A1     |       0  |       0  |
-| VKORC1     |       0  |       0  |
+How these tests work: for every pair of named alleles, a VCF is generated with the
+genotype that diplotype should have, and PharmCAT is expected to call that diplotype.
+
+Sometimes two different diplotypes produce exactly the same VCF.  For example, CYP2C9
+*1/*71 and *10/*12 have the same genotype at every position, so no tool could tell from
+the VCF which one the sample has.  Such files are tested once, as a single test.
+
+Ambiguous: a test whose VCF could have come from more than one diplotype, where PharmCAT
+called one or more of them.  This is not a failure, because there was no single right
+answer.  The per-gene reports list each one, with its files and candidate diplotypes.
+
+| Gene       | Ambiguous | Warnings | Failures |
+| ---------- | --------- | -------- | -------- |
+| ABCG2      |        0  |       0  |       0  |
+| APOE       |        0  |       0  |       0  |
+| CACNA1S    |        0  |       0  |       0  |
+| CFTR       |        1  |       0  |       0  |
+| CYP2B6     |       10  |       0  |       0  |
+| CYP2C19    |       25  |       0  |       0  |
+| CYP2C9     |        2  |       0  |       0  |
+| CYP3A4     |        3  |       0  |       0  |
+| CYP3A5     |        0  |       0  |       0  |
+| CYP4F2     |        1  |       0  |       0  |
+| DPYD       |        0  |       0  |       0  |
+| F2         |        0  |       0  |       0  |
+| F5         |        0  |       0  |       0  |
+| G6PD       |       12  |       0  |       0  |
+| IFNL3      |        0  |       0  |       0  |
+| NAT2       |       36  |       0  |       0  |
+| NUDT15     |        1  |       0  |       0  |
+| SLCO1B1    |       26  |       0  |       0  |
+| TPMT       |        2  |       0  |       0  |
+| UGT1A1     |        3  |       0  |       0  |
+| VKORC1     |        0  |       0  |       0  |

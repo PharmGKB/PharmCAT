@@ -1,0 +1,123 @@
+File	Gene	Missing Positions	Result	Expected	Actual	Alt	No Alt	Actual Fuzzy	Alt Fuzzy	Files
+CFTR_F508C_S1251N_t1	CFTR		AMBIGUOUS	F508C,S1251N/ivacaftor non-responsive CFTR sequence; F508C/S1251N	F508C,S1251N/ivacaftor non-responsive CFTR sequence	F508C/S1251N (2)	false	true	true	CFTR_F508C_S1251N_t1; CFTR_ivacaftor%20non-responsive%20CFTR%20sequence_F508C%2CS1251N_t1
+CYP2B6_s13_s22_t1	CYP2B6		AMBIGUOUS	*13/*22; *8/*36	*8/*36; *13/*22		true	true	false	CYP2B6_s13_s22_t1; CYP2B6_s8_s36_t1
+CYP2B6_s5_s13_t1	CYP2B6		AMBIGUOUS	*5/*13; *7/*8	*5/*13; *7/*8		true	true	false	CYP2B6_s5_s13_t1; CYP2B6_s7_s8_t1
+CYP2B6_s5_s36_t1	CYP2B6		AMBIGUOUS	*5/*36; *7/*22	*5/*36; *7/*22		true	true	false	CYP2B6_s5_s36_t1; CYP2B6_s7_s22_t1
+CYP2B6_s6_s18_wobble1	CYP2B6		AMBIGUOUS	*6/*18; *9/*18	*6/*18; *9/*18		true	true	false	CYP2B6_s6_s18_wobble1; CYP2B6_s9_s18_wobble2
+CYP2B6_s1_s13_t1	CYP2B6		AMBIGUOUS	*1/*13; *6/*8	*1/*13	*6/*8 (3)	false	true	true	CYP2B6_s1_s13_t1; CYP2B6_s6_s8_t1
+CYP2B6_s1_s18_wobble2	CYP2B6		AMBIGUOUS	*1/*18; *4/*18	*1/*18	*4/*18 (2)	false	true	true	CYP2B6_s1_s18_wobble2; CYP2B6_s4_s18_wobble1
+CYP2B6_s1_s34_t1	CYP2B6		AMBIGUOUS	*1/*34; *33/*36	*1/*34	*33/*36 (4)	false	true	true	CYP2B6_s1_s34_t1; CYP2B6_s33_s36_t1
+CYP2B6_s1_s36_t1	CYP2B6		AMBIGUOUS	*1/*36; *6/*22	*1/*36	*6/*22 (3)	false	true	true	CYP2B6_s1_s36_t1; CYP2B6_s6_s22_t1
+CYP2B6_s1_s6_t1	CYP2B6		AMBIGUOUS	*1/*6; *4/*9	*1/*6	*4/*9 (2)	false	true	true	CYP2B6_s1_s6_t1; CYP2B6_s4_s9_t1
+CYP2B6_s1_s7_t1	CYP2B6		AMBIGUOUS	*1/*7; *5/*6	*1/*7	*5/*6 (3)	false	true	true	CYP2B6_s1_s7_t1; CYP2B6_s5_s6_t1
+CYP2C19_s2_s15_wobble5	CYP2C19		AMBIGUOUS	*2/*15; *2/*35	*2/*15; *2/*35		true	true	false	CYP2C19_s2_s15_wobble5; CYP2C19_s2_s35_wobble2
+CYP2C19_s2_s15_wobble6	CYP2C19		AMBIGUOUS	*2/*15; *2/*35	*2/*15; *2/*35		true	true	false	CYP2C19_s2_s15_wobble6; CYP2C19_s2_s35_wobble4
+CYP2C19_s2_s15_wobble7	CYP2C19		AMBIGUOUS	*2/*15; *2/*35	*2/*15; *2/*35		true	true	false	CYP2C19_s2_s15_wobble7; CYP2C19_s2_s35_wobble6
+CYP2C19_s2_s15_wobble8	CYP2C19		AMBIGUOUS	*2/*15; *2/*35	*2/*15; *2/*35		true	true	false	CYP2C19_s2_s15_wobble8; CYP2C19_s2_s35_wobble8
+CYP2C19_s2_s34_wobble2	CYP2C19		AMBIGUOUS	*2/*34; *2/*40	*2/*34; *2/*40		true	true	false	CYP2C19_s2_s34_wobble2; CYP2C19_s2_s40_wobble1
+CYP2C19_s2_s34_wobble4	CYP2C19		AMBIGUOUS	*2/*34; *2/*40	*2/*34; *2/*40		true	true	false	CYP2C19_s2_s34_wobble4; CYP2C19_s2_s40_wobble3
+CYP2C19_s2_s34_wobble6	CYP2C19		AMBIGUOUS	*2/*34; *2/*40	*2/*34; *2/*40		true	true	false	CYP2C19_s2_s34_wobble6; CYP2C19_s2_s40_wobble5
+CYP2C19_s2_s34_wobble8	CYP2C19		AMBIGUOUS	*2/*34; *2/*40	*2/*34; *2/*40		true	true	false	CYP2C19_s2_s34_wobble8; CYP2C19_s2_s40_wobble7
+CYP2C19_s2_s49_wobble2	CYP2C19		AMBIGUOUS	*2/*49; *2/*50	*2/*49; *2/*50		true	true	false	CYP2C19_s2_s49_wobble2; CYP2C19_s2_s50_wobble1
+CYP2C19_s2_s49_wobble4	CYP2C19		AMBIGUOUS	*2/*49; *2/*50	*2/*49; *2/*50		true	true	false	CYP2C19_s2_s49_wobble4; CYP2C19_s2_s50_wobble3
+CYP2C19_s2_s49_wobble6	CYP2C19		AMBIGUOUS	*2/*49; *2/*50	*2/*49; *2/*50		true	true	false	CYP2C19_s2_s49_wobble6; CYP2C19_s2_s50_wobble5
+CYP2C19_s2_s49_wobble8	CYP2C19		AMBIGUOUS	*2/*49; *2/*50	*2/*49; *2/*50		true	true	false	CYP2C19_s2_s49_wobble8; CYP2C19_s2_s50_wobble7
+CYP2C19_s34_s50_t1	CYP2C19		AMBIGUOUS	*34/*50; *40/*49	*34/*50; *40/*49		true	true	false	CYP2C19_s34_s50_t1; CYP2C19_s40_s49_t1
+CYP2C19_s15_s35_wobble1	CYP2C19		AMBIGUOUS	*1/*35; *15/*35	*1/*35	*15/*35 (4)	false	true	true	CYP2C19_s15_s35_wobble1; CYP2C19_s1_s35_wobble2
+CYP2C19_s17_s43_t1	CYP2C19		AMBIGUOUS	*17/*43; *38/*44	*38/*44	*17/*43 (3)	false	true	true	CYP2C19_s17_s43_t1; CYP2C19_s38_s44_t1
+CYP2C19_s1_s2_wobble2	CYP2C19		AMBIGUOUS	*1/*2; *2/*11	*1/*2	*2/*11 (4)	false	true	true	CYP2C19_s1_s2_wobble2; CYP2C19_s2_s11_wobble4
+CYP2C19_s1_s2_wobble3	CYP2C19		AMBIGUOUS	*1/*2; *2/*38	*2/*38	*1/*2 (44)	false	true	true	CYP2C19_s1_s2_wobble3; CYP2C19_s38_s2_wobble4
+CYP2C19_s1_s2_wobble8	CYP2C19		AMBIGUOUS	*1/*2; *2/*35	*1/*2	*2/*35 (4)	false	true	true	CYP2C19_s1_s2_wobble8; CYP2C19_s2_s35_wobble7
+CYP2C19_s1_s34_t1	CYP2C19		AMBIGUOUS	*1/*34; *38/*40	*38/*40	*1/*34 (45)	false	true	true	CYP2C19_s1_s34_t1; CYP2C19_s38_s40_t1
+CYP2C19_s1_s49_t1	CYP2C19		AMBIGUOUS	*1/*49; *38/*50	*38/*50	*1/*49 (44)	false	true	true	CYP2C19_s1_s49_t1; CYP2C19_s38_s50_t1
+CYP2C19_s1_s4_wobble2	CYP2C19		AMBIGUOUS	*1/*4; *4/*17	*1/*4	*4/*17 (4)	false	true	true	CYP2C19_s1_s4_wobble2; CYP2C19_s4_s17_wobble1
+CYP2C19_s1_s2_wobble1	CYP2C19		AMBIGUOUS	*1/*2; *2/*11; *2/*38	*2/*38	*1/*2 (45); *2/*11 (3)	false	true	true	CYP2C19_s1_s2_wobble1; CYP2C19_s2_s11_wobble3; CYP2C19_s38_s2_wobble2
+CYP2C19_s1_s2_wobble6	CYP2C19		AMBIGUOUS	*1/*2; *2/*11; *2/*35	*1/*2	*2/*11 (5); *2/*35 (5)	false	true	true	CYP2C19_s1_s2_wobble6; CYP2C19_s2_s11_wobble8; CYP2C19_s2_s35_wobble3
+CYP2C19_s1_s2_wobble7	CYP2C19		AMBIGUOUS	*1/*2; *2/*35; *2/*38	*2/*38	*1/*2 (45); *2/*35 (3)	false	true	true	CYP2C19_s1_s2_wobble7; CYP2C19_s2_s35_wobble5; CYP2C19_s38_s2_wobble8
+CYP2C19_s1_s2_wobble5	CYP2C19		AMBIGUOUS	*1/*2; *2/*11; *2/*35; *2/*38	*2/*38	*1/*2 (46); *2/*11 (4); *2/*35 (4)	false	true	true	CYP2C19_s1_s2_wobble5; CYP2C19_s2_s11_wobble7; CYP2C19_s2_s35_wobble1; CYP2C19_s38_s2_wobble6
+CYP2C9_s10_s12_t1	CYP2C9		AMBIGUOUS	*1/*71; *10/*12	*1/*71	*10/*12 (2)	false	true	true	CYP2C9_s10_s12_t1; CYP2C9_s1_s71_t1
+CYP2C9_s1_s36_wobble2	CYP2C9		AMBIGUOUS	*1/*36; *5/*36	*1/*36	*5/*36 (2)	false	true	true	CYP2C9_s1_s36_wobble2; CYP2C9_s5_s36_wobble1
+CYP3A4_s11_s37_t1	CYP3A4		AMBIGUOUS	*11/*37; *22/*38	*11/*37; *22/*38		true	true	false	CYP3A4_s11_s37_t1; CYP3A4_s22_s38_t1
+CYP3A4_s1_s37_t1	CYP3A4		AMBIGUOUS	*1/*37; *3/*22	*1/*37	*3/*22 (2)	false	true	true	CYP3A4_s1_s37_t1; CYP3A4_s3_s22_t1
+CYP3A4_s1_s38_t1	CYP3A4		AMBIGUOUS	*1/*38; *3/*11	*1/*38	*3/*11 (2)	false	true	true	CYP3A4_s1_s38_t1; CYP3A4_s3_s11_t1
+CYP4F2_s1_s4_t1	CYP4F2		AMBIGUOUS	*1/*4; *2/*3	*1/*4	*2/*3 (2)	false	true	true	CYP4F2_s1_s4_t1; CYP4F2_s2_s3_t1
+G6PD_A-%20202A_376G_Guadalajara_t1	G6PD		AMBIGUOUS	A- 202A_376G/Guadalajara; Asahi/Mt Sinai	A- 202A_376G/Guadalajara; Asahi/Mt Sinai		true	true	false	G6PD_A-%20202A_376G_Guadalajara_t1; G6PD_Asahi_Mt%20Sinai_t1
+G6PD_A-%20202A_376G_Malaga_t1	G6PD		AMBIGUOUS	A- 202A_376G/Malaga; Asahi/Santa Maria	A- 202A_376G/Malaga; Asahi/Santa Maria		true	true	false	G6PD_A-%20202A_376G_Malaga_t1; G6PD_Asahi_Santa%20Maria_t1
+G6PD_A-%20202A_376G_Viangchan%2C%20Jammu_t1	G6PD		AMBIGUOUS	A- 202A_376G/Viangchan, Jammu; A/Hechi; Ananindeua/Asahi	A/Hechi; A- 202A_376G/Viangchan, Jammu; Ananindeua/Asahi		true	true	false	G6PD_A-%20202A_376G_Viangchan%2C%20Jammu_t1; G6PD_A_Hechi_t1; G6PD_Ananindeua_Asahi_t1
+G6PD_Ananindeua_Guadalajara_t1	G6PD		AMBIGUOUS	Ananindeua/Guadalajara; Mt Sinai/Viangchan, Jammu	Ananindeua/Guadalajara; Mt Sinai/Viangchan, Jammu		true	true	false	G6PD_Ananindeua_Guadalajara_t1; G6PD_Mt%20Sinai_Viangchan%2C%20Jammu_t1
+G6PD_Ananindeua_Malaga_t1	G6PD		AMBIGUOUS	Ananindeua/Malaga; Santa Maria/Viangchan, Jammu	Ananindeua/Malaga; Santa Maria/Viangchan, Jammu		true	true	false	G6PD_Ananindeua_Malaga_t1; G6PD_Santa%20Maria_Viangchan%2C%20Jammu_t1
+G6PD_Guadalajara_Santa%20Maria_t1	G6PD		AMBIGUOUS	Guadalajara/Santa Maria; Malaga/Mt Sinai	Guadalajara/Santa Maria; Malaga/Mt Sinai		true	true	false	G6PD_Guadalajara_Santa%20Maria_t1; G6PD_Malaga_Mt%20Sinai_t1
+G6PD_A_Asahi_t1	G6PD		AMBIGUOUS	A- 202A_376G/B (reference); A/Asahi	A- 202A_376G/B (reference)	A/Asahi (2)	false	true	true	G6PD_A_Asahi_t1; G6PD_B%20%28reference%29_A-%20202A_376G_t1
+G6PD_A_Guadalajara_t1	G6PD		AMBIGUOUS	A/Guadalajara; B (reference)/Mt Sinai	B (reference)/Mt Sinai	A/Guadalajara (2)	false	true	true	G6PD_A_Guadalajara_t1; G6PD_B%20%28reference%29_Mt%20Sinai_t1
+G6PD_A_Malaga_t1	G6PD		AMBIGUOUS	A/Malaga; B (reference)/Santa Maria	B (reference)/Santa Maria	A/Malaga (2)	false	true	true	G6PD_A_Malaga_t1; G6PD_B%20%28reference%29_Santa%20Maria_t1
+G6PD_A_Viangchan%2C%20Jammu_t1	G6PD		AMBIGUOUS	A/Viangchan, Jammu; Ananindeua/B (reference)	Ananindeua/B (reference)	A/Viangchan, Jammu (2)	false	true	true	G6PD_A_Viangchan%2C%20Jammu_t1; G6PD_B%20%28reference%29_Ananindeua_t1
+G6PD_Asahi_Viangchan%2C%20Jammu_t1	G6PD		AMBIGUOUS	Asahi/Viangchan, Jammu; B (reference)/Hechi	B (reference)/Hechi	Asahi/Viangchan, Jammu (2)	false	true	true	G6PD_Asahi_Viangchan%2C%20Jammu_t1; G6PD_B%20%28reference%29_Hechi_t1
+G6PD_B%20%28reference%29_Hermoupolis_t1	G6PD		AMBIGUOUS	B (reference)/Hermoupolis; Cassano/Union,Maewo, Chinese-2, Kalo	B (reference)/Hermoupolis	Cassano/Union,Maewo, Chinese-2, Kalo (2)	false	true	true	G6PD_B%20%28reference%29_Hermoupolis_t1; G6PD_Cassano_Union%2CMaewo%2C%20Chinese-2%2C%20Kalo_t1
+NAT2_s14_s30_t1	NAT2		AMBIGUOUS	*14/*30; *15/*16	*15/*16		true	true	false	NAT2_s14_s30_t1; NAT2_s15_s16_t1
+NAT2_s14_s34_t1	NAT2		AMBIGUOUS	*1/*15; *14/*34; *6/*46	*6/*46		true	true	false	NAT2_s14_s34_t1; NAT2_s1_s15_t1; NAT2_s6_s46_t1
+NAT2_s14_s40_t1	NAT2		AMBIGUOUS	*14/*40; *7/*46	*7/*46		true	true	false	NAT2_s14_s40_t1; NAT2_s7_s46_t1
+NAT2_s14_s41_t1	NAT2		AMBIGUOUS	*14/*41; *46/*76	*14/*41; *46/*76		true	true	false	NAT2_s14_s41_t1; NAT2_s46_s76_t1
+NAT2_s14_s45_t1	NAT2		AMBIGUOUS	*14/*45; *46/*54	*14/*45		true	true	false	NAT2_s14_s45_t1; NAT2_s46_s54_t1
+NAT2_s14_s49_t1	NAT2		AMBIGUOUS	*14/*49; *29/*76	*14/*49; *29/*76		true	true	false	NAT2_s14_s49_t1; NAT2_s29_s76_t1
+NAT2_s14_s69_t1	NAT2		AMBIGUOUS	*14/*69; *27/*29	*14/*69		true	true	false	NAT2_s14_s69_t1; NAT2_s27_s29_t1
+NAT2_s15_s44_t1	NAT2		AMBIGUOUS	*15/*44; *36/*46	*36/*46		true	true	false	NAT2_s15_s44_t1; NAT2_s36_s46_t1
+NAT2_s16_s34_t1	NAT2		AMBIGUOUS	*1/*30; *16/*34; *5/*6	*5/*6		true	true	false	NAT2_s16_s34_t1; NAT2_s1_s30_t1; NAT2_s5_s6_t1
+NAT2_s16_s40_t1	NAT2		AMBIGUOUS	*16/*40; *5/*7	*5/*7		true	true	false	NAT2_s16_s40_t1; NAT2_s5_s7_t1
+NAT2_s16_s41_t1	NAT2		AMBIGUOUS	*16/*41; *4/*49; *5/*76	*4/*49		true	true	false	NAT2_s16_s41_t1; NAT2_s4_s49_t1; NAT2_s5_s76_t1
+NAT2_s16_s45_t1	NAT2		AMBIGUOUS	*16/*45; *5/*54	*5/*54		true	true	false	NAT2_s16_s45_t1; NAT2_s5_s54_t1
+NAT2_s16_s46_t1	NAT2		AMBIGUOUS	*16/*46; *4/*29; *5/*14	*5/*14		true	true	false	NAT2_s16_s46_t1; NAT2_s4_s29_t1; NAT2_s5_s14_t1
+NAT2_s1_s14_t1	NAT2		AMBIGUOUS	*1/*14; *4/*46	*1/*14		true	true	false	NAT2_s1_s14_t1; NAT2_s4_s46_t1
+NAT2_s1_s16_t1	NAT2		AMBIGUOUS	*1/*16; *4/*5	*4/*5		true	true	false	NAT2_s1_s16_t1; NAT2_s4_s5_t1
+NAT2_s1_s29_t1	NAT2		AMBIGUOUS	*1/*29; *5/*46	*5/*46		true	true	false	NAT2_s1_s29_t1; NAT2_s5_s46_t1
+NAT2_s1_s36_t1	NAT2		AMBIGUOUS	*1/*36; *6/*44	*1/*36		true	true	false	NAT2_s1_s36_t1; NAT2_s6_s44_t1
+NAT2_s1_s49_t1	NAT2		AMBIGUOUS	*1/*49; *5/*41	*1/*49		true	true	false	NAT2_s1_s49_t1; NAT2_s5_s41_t1
+NAT2_s1_s54_t1	NAT2		AMBIGUOUS	*1/*54; *4/*45	*4/*45		true	true	false	NAT2_s1_s54_t1; NAT2_s4_s45_t1
+NAT2_s1_s6_t1	NAT2		AMBIGUOUS	*1/*6; *4/*34	*1/*6		true	true	false	NAT2_s1_s6_t1; NAT2_s4_s34_t1
+NAT2_s1_s7_t1	NAT2		AMBIGUOUS	*1/*7; *4/*40	*1/*7		true	true	false	NAT2_s1_s7_t1; NAT2_s4_s40_t1
+NAT2_s27_s49_t1	NAT2		AMBIGUOUS	*27/*49; *69/*76	*27/*49; *69/*76		true	true	false	NAT2_s27_s49_t1; NAT2_s69_s76_t1
+NAT2_s29_s41_t1	NAT2		AMBIGUOUS	*29/*41; *46/*49	*46/*49		true	true	false	NAT2_s29_s41_t1; NAT2_s46_s49_t1
+NAT2_s30_s41_t1	NAT2		AMBIGUOUS	*30/*41; *6/*49	*6/*49		true	true	false	NAT2_s30_s41_t1; NAT2_s6_s49_t1
+NAT2_s30_s44_t1	NAT2		AMBIGUOUS	*30/*44; *5/*36	*5/*36		true	true	false	NAT2_s30_s44_t1; NAT2_s5_s36_t1
+NAT2_s30_s46_t1	NAT2		AMBIGUOUS	*30/*46; *5/*15; *6/*29	*5/*15		true	true	false	NAT2_s30_s46_t1; NAT2_s5_s15_t1; NAT2_s6_s29_t1
+NAT2_s34_s54_t1	NAT2		AMBIGUOUS	*34/*54; *6/*45	*6/*45		true	true	false	NAT2_s34_s54_t1; NAT2_s6_s45_t1
+NAT2_s34_s76_t1	NAT2		AMBIGUOUS	*34/*76; *6/*41	*6/*41; *34/*76		true	true	false	NAT2_s34_s76_t1; NAT2_s6_s41_t1
+NAT2_s40_s54_t1	NAT2		AMBIGUOUS	*40/*54; *7/*45	*7/*45		true	true	false	NAT2_s40_s54_t1; NAT2_s7_s45_t1
+NAT2_s40_s76_t1	NAT2		AMBIGUOUS	*40/*76; *7/*41	*7/*41; *40/*76		true	true	false	NAT2_s40_s76_t1; NAT2_s7_s41_t1
+NAT2_s41_s54_t1	NAT2		AMBIGUOUS	*41/*54; *45/*76	*41/*54; *45/*76		true	true	false	NAT2_s41_s54_t1; NAT2_s45_s76_t1
+NAT2_s4_s15_t1	NAT2		AMBIGUOUS	*4/*15; *6/*14	*6/*14		true	true	false	NAT2_s4_s15_t1; NAT2_s6_s14_t1
+NAT2_s4_s30_t1	NAT2		AMBIGUOUS	*4/*30; *6/*16	*6/*16		true	true	false	NAT2_s4_s30_t1; NAT2_s6_s16_t1
+NAT2_s4_s69_t1	NAT2		AMBIGUOUS	*4/*69; *5/*27	*4/*69		true	true	false	NAT2_s4_s69_t1; NAT2_s5_s27_t1
+NAT2_s6_s40_t1	NAT2		AMBIGUOUS	*6/*40; *7/*34	*7/*34		true	true	false	NAT2_s6_s40_t1; NAT2_s7_s34_t1
+NAT2_s1_s76_t1	NAT2		AMBIGUOUS	*1/*76; *4/*41	*1/*76	*4/*41 (2)	false	true	true	NAT2_s1_s76_t1; NAT2_s4_s41_t1
+NUDT15_s1_s3_wobble2	NUDT15		AMBIGUOUS	*1/*3; *3/*6	*1/*3	*3/*6 (3)	false	true	true	NUDT15_s1_s3_wobble2; NUDT15_s3_s6_wobble1
+SLCO1B1_s14_s19_t1	SLCO1B1		AMBIGUOUS	*14/*19; *4/*20	*4/*20; *14/*19		true	true	false	SLCO1B1_s14_s19_t1; SLCO1B1_s4_s20_t1
+SLCO1B1_s14_s24_t1	SLCO1B1		AMBIGUOUS	*14/*24; *32/*37	*14/*24; *32/*37		true	true	false	SLCO1B1_s14_s24_t1; SLCO1B1_s32_s37_t1
+SLCO1B1_s14_s27_t1	SLCO1B1		AMBIGUOUS	*14/*27; *37/*53	*14/*27; *37/*53		true	true	false	SLCO1B1_s14_s27_t1; SLCO1B1_s37_s53_t1
+SLCO1B1_s14_s28_t1	SLCO1B1		AMBIGUOUS	*14/*28; *25/*37	*14/*28; *25/*37		true	true	false	SLCO1B1_s14_s28_t1; SLCO1B1_s25_s37_t1
+SLCO1B1_s14_s44_t1	SLCO1B1		AMBIGUOUS	*14/*44; *37/*43	*14/*44; *37/*43		true	true	false	SLCO1B1_s14_s44_t1; SLCO1B1_s37_s43_t1
+SLCO1B1_s15_s19_t1	SLCO1B1		AMBIGUOUS	*15/*19; *37/*40; *5/*20	*5/*20; *15/*19; *37/*40		true	true	false	SLCO1B1_s15_s19_t1; SLCO1B1_s37_s40_t1; SLCO1B1_s5_s20_t1
+SLCO1B1_s19_s31_t1	SLCO1B1		AMBIGUOUS	*19/*31; *9/*20	*9/*20; *19/*31		true	true	false	SLCO1B1_s19_s31_t1; SLCO1B1_s9_s20_t1
+SLCO1B1_s24_s25_t1	SLCO1B1		AMBIGUOUS	*24/*25; *28/*32	*24/*25; *28/*32		true	true	false	SLCO1B1_s24_s25_t1; SLCO1B1_s28_s32_t1
+SLCO1B1_s24_s43_t1	SLCO1B1		AMBIGUOUS	*24/*43; *32/*44	*24/*43; *32/*44		true	true	false	SLCO1B1_s24_s43_t1; SLCO1B1_s32_s44_t1
+SLCO1B1_s24_s53_t1	SLCO1B1		AMBIGUOUS	*24/*53; *27/*32	*24/*53; *27/*32		true	true	false	SLCO1B1_s24_s53_t1; SLCO1B1_s27_s32_t1
+SLCO1B1_s25_s27_t1	SLCO1B1		AMBIGUOUS	*25/*27; *28/*53	*25/*27; *28/*53		true	true	false	SLCO1B1_s25_s27_t1; SLCO1B1_s28_s53_t1
+SLCO1B1_s25_s44_t1	SLCO1B1		AMBIGUOUS	*25/*44; *28/*43	*25/*44; *28/*43		true	true	false	SLCO1B1_s25_s44_t1; SLCO1B1_s28_s43_t1
+SLCO1B1_s27_s43_t1	SLCO1B1		AMBIGUOUS	*27/*43; *44/*53	*27/*43; *44/*53		true	true	false	SLCO1B1_s27_s43_t1; SLCO1B1_s44_s53_t1
+SLCO1B1_s4_s15_t1	SLCO1B1		AMBIGUOUS	*4/*15; *5/*14	*4/*15; *5/*14		true	true	false	SLCO1B1_s4_s15_t1; SLCO1B1_s5_s14_t1
+SLCO1B1_s4_s31_t1	SLCO1B1		AMBIGUOUS	*4/*31; *9/*14	*4/*31; *9/*14		true	true	false	SLCO1B1_s4_s31_t1; SLCO1B1_s9_s14_t1
+SLCO1B1_s5_s31_t1	SLCO1B1		AMBIGUOUS	*5/*31; *9/*15	*5/*31; *9/*15		true	true	false	SLCO1B1_s5_s31_t1; SLCO1B1_s9_s15_t1
+SLCO1B1_s15_s45.001_t1	SLCO1B1		AMBIGUOUS	*1/*45; *15/*45	*1/*45	*15/*45 (5)	false	true	true	SLCO1B1_s15_s45.001_t1; SLCO1B1_s1_s45.002_t1
+SLCO1B1_s19_s37_t1	SLCO1B1		AMBIGUOUS	*1/*20; *19/*37	*1/*20	*19/*37 (2)	false	true	true	SLCO1B1_s19_s37_t1; SLCO1B1_s1_s20_t1
+SLCO1B1_s1_s14_t1	SLCO1B1		AMBIGUOUS	*1/*14; *4/*37	*1/*14	*4/*37 (2)	false	true	true	SLCO1B1_s1_s14_t1; SLCO1B1_s4_s37_t1
+SLCO1B1_s1_s15_t1	SLCO1B1		AMBIGUOUS	*1/*15; *5/*37	*1/*15	*5/*37 (2)	false	true	true	SLCO1B1_s1_s15_t1; SLCO1B1_s5_s37_t1
+SLCO1B1_s1_s25_t1	SLCO1B1		AMBIGUOUS	*1/*25; *4/*28	*1/*25	*4/*28 (4)	false	true	true	SLCO1B1_s1_s25_t1; SLCO1B1_s4_s28_t1
+SLCO1B1_s1_s31_t1	SLCO1B1		AMBIGUOUS	*1/*31; *9/*37	*1/*31	*9/*37 (2)	false	true	true	SLCO1B1_s1_s31_t1; SLCO1B1_s9_s37_t1
+SLCO1B1_s1_s32_t1	SLCO1B1		AMBIGUOUS	*1/*32; *4/*24	*1/*32	*4/*24 (3)	false	true	true	SLCO1B1_s1_s32_t1; SLCO1B1_s4_s24_t1
+SLCO1B1_s1_s40_t1	SLCO1B1		AMBIGUOUS	*1/*40; *5/*19	*1/*40	*5/*19 (2)	false	true	true	SLCO1B1_s1_s40_t1; SLCO1B1_s5_s19_t1
+SLCO1B1_s1_s43_t1	SLCO1B1		AMBIGUOUS	*1/*43; *4/*44	*1/*43	*4/*44 (4)	false	true	true	SLCO1B1_s1_s43_t1; SLCO1B1_s4_s44_t1
+SLCO1B1_s1_s53_t1	SLCO1B1		AMBIGUOUS	*1/*53; *4/*27	*1/*53	*4/*27 (3)	false	true	true	SLCO1B1_s1_s53_t1; SLCO1B1_s4_s27_t1
+TPMT_s1_s3A_t1	TPMT		AMBIGUOUS	*1/*3A; *3B/*3C	*1/*3A	*3B/*3C (2)	false	true	true	TPMT_s1_s3A_t1; TPMT_s3B_s3C_t1
+TPMT_s1_s46_t1	TPMT		AMBIGUOUS	*1/*46; *8/*33	*1/*46	*8/*33 (2)	false	true	true	TPMT_s1_s46_t1; TPMT_s8_s33_t1
+UGT1A1_s28_s80%2Bs37_t1	UGT1A1		AMBIGUOUS	*28/*80+*37; *37/*80+*28	*28/*80+*37; *37/*80+*28		true	true	false	UGT1A1_s28_s80%2Bs37_t1; UGT1A1_s37_s80%2Bs28_t1
+UGT1A1_s1_s80%2Bs28_t1	UGT1A1		AMBIGUOUS	*1/*80+*28; *28/*80	*1/*80+*28	*28/*80 (2)	false	true	true	UGT1A1_s1_s80%2Bs28_t1; UGT1A1_s28_s80_t1
+UGT1A1_s1_s80%2Bs37_t1	UGT1A1		AMBIGUOUS	*1/*80+*37; *37/*80	*1/*80+*37	*37/*80 (2)	false	true	true	UGT1A1_s1_s80%2Bs37_t1; UGT1A1_s37_s80_t1

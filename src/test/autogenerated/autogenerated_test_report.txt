@@ -7,6 +7,17 @@
 # no alts & no match   = 0
 # with alts & no match = 0
 
+How these tests work: for every pair of named alleles, a VCF is generated with the
+genotype that diplotype should have, and PharmCAT is expected to call that diplotype.
+
+Sometimes two different diplotypes produce exactly the same VCF.  For example, CYP2C9
+*1/*71 and *10/*12 have the same genotype at every position, so no tool could tell from
+the VCF which one the sample has.  Such files are tested once, as a single test.
+
+Ambiguous: a test whose VCF could have come from more than one diplotype, where PharmCAT
+called one or more of them.  This is not a failure, because there was no single right
+answer.  The per-gene reports list each one, with its files and candidate diplotypes.
+
 | Gene       | Ambiguous | Warnings | Failures |
 | ---------- | --------- | -------- | -------- |
 | ABCG2      |        0  |       0  |       0  |
