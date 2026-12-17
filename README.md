@@ -37,7 +37,7 @@ Watch this repository or check the [releases](../../releases) page for new relea
 
 All technical requirements and documentation are available on [PharmCAT.org](https://pharmcat.org).
 
-PharmCAT is managed at Stanford University & University of Pennsylvania (NHGRI U24HG013077).
+PharmCAT is part of ClinPGx, managed at Stanford University and funded by NIH/NHGRI (U24HG015244).
 
 
 ## Contact

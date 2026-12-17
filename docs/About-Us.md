@@ -5,9 +5,17 @@ nav_order: 10
 ---
 # About Us
 
-PharmCAT is developed and maintained by Mark Woon (lead developer), Ryan Whaley (lead developer), Katrin Sangkuhl (lead
-scientist) and Michelle Whirl-Carrillo (MPI) at Stanford University. Binglan Li developed the preprocessor. The original
-project principal investigators were Teri Klein (current MPI) and Marylyn Ritchie. PharmCAT is part of [ClinPGx](https://www.clinpgx.org).
+PharmCAT is developed and maintained by Mark Woon (lead developer), Ryan Whaley (lead developer) and Katrin Sangkuhl
+(lead scientist) at Stanford University as part of [ClinPGx](https://www.clinpgx.org). Teri Klein and Michelle
+Whirl-Carrillo are principal investigators.
+
+The original principal investigators on the project were Teri Klein and Marylyn Ritchie. Binglan Li developed the
+preprocessor.
+
+
+## Scientific Advisory Board
+
+PharmCAT's scientific advisory board members are listed on the [ClinPGx SAB page](https://www.clinpgx.org/page/sab).
 
 
 ## Past Contributors
