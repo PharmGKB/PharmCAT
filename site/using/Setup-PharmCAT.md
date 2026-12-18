@@ -4,7 +4,6 @@ title: Advanced PharmCAT Setup
 permalink: using/Setup-PharmCAT/
 nav_order: 5
 render_with_liquid: false
-mermaid: true
 ---
 # Advanced PharmCAT Setup
 

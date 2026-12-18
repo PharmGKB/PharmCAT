@@ -1,7 +1,12 @@
-// just-the-docs 0.12 put a border around code blocks: keep the earlier borderless look
+// just-the-docs 0.12 put a dark border around code blocks: use a very light one instead
 div.highlighter-rouge div.highlight,
 figure.highlight pre,
 figure.highlight :not(pre) > code {
   border: 0;
   border-radius: 0;
+}
+
+div.highlighter-rouge,
+figure.highlight {
+  border: 1px solid $border-color;
 }
