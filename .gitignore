@@ -41,6 +41,8 @@ venv/
 # PharmCAT specific
 # agent design specs are per-session working files, never committed
 /.agents/docs/spec/
+# superpowers design specs and plans are working files, never committed
+/docs/superpowers/
 # agent session checkpoints
 /story_so_far*.md
 /docs/assets/
