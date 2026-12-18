@@ -87,9 +87,9 @@ public class OutsideCall implements Comparable<OutsideCall> {
     }
 
     if (m_diplotype == null) {
-      if (env.isActivityScoreGene(m_gene)) {
-        m_warnings.add(m_gene + " is not an activity score gene but has outside call with only an " +
-            "activity score.  PharmCAT will not be able to provide any recommendations based on this gene.");
+      if (m_phenotype == null && !env.isActivityScoreGene(m_gene)) {
+        m_warnings.add(m_gene + " does not use activity scores, so PharmCAT cannot provide recommendations from " +
+            "this call. Provide a diplotype or phenotype instead.");
       }
     } else if (m_diplotype.equals(".") || m_diplotype.equals("./.")) {
       // treat this as a no call
