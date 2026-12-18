@@ -155,10 +155,6 @@ public class Diplotype implements Comparable<Diplotype> {
       String[] alleles = DiplotypeFactory.splitDiplotype(m_gene, outsideCall.getDiplotype());
       m_allele1 = env.makeHaplotype(m_gene, alleles[0]);
       m_allele2 = alleles.length == 2 ? env.makeHaplotype(m_gene, alleles[1]) : null;
-      addAlleleToDiplotypeKey(m_allele1.getName());
-      if (m_allele2 != null) {
-        addAlleleToDiplotypeKey(m_allele2.getName());
-      }
     }
 
     // must set an activity score before phenotype because phenotype calculation may depend on the activity score
@@ -176,6 +172,14 @@ public class Diplotype implements Comparable<Diplotype> {
       if (gp != null) {
         // check for phenotype assignment mismatch
         checkPhenotype(gp);
+      }
+    }
+    // an outside phenotype or activity score that contradicts the diplotype wins, so only a diplotype that agrees
+    // with them can match diplotype-keyed recommendations
+    if (m_allele1 != null && m_outsidePhenotypeMismatch == null && m_outsideActivityScoreMismatch == null) {
+      addAlleleToDiplotypeKey(m_allele1.getName());
+      if (m_allele2 != null) {
+        addAlleleToDiplotypeKey(m_allele2.getName());
       }
     }
     annotateDiplotype(gp);

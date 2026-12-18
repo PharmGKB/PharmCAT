@@ -232,29 +232,43 @@ public class DiplotypeTest {
   }
 
   @Test
-  void testOutsideCallDiplotypeKeyAndGuidanceMatching() throws IOException {
-    OutsideCall cyp2c9Call = new OutsideCall(s_env, "CYP2C9\t*3/*3", 1);
-    Diplotype cyp2c9Dip = new Diplotype(cyp2c9Call, s_env);
-    assertEquals(Map.of("*3", 2.0), cyp2c9Dip.getDiplotypeKey());
+  void testOutsideCallDiplotypeKey() {
+    assertEquals(Map.of("*3", 2.0), outsideDiplotype("CYP2C9\t*3/*3").getDiplotypeKey());
+    assertEquals(Map.of("*1", 1.0, "*28", 1.0), outsideDiplotype("UGT1A1\t*1/*28").getDiplotypeKey());
+    assertEquals(Map.of("1555A>G", 1.0), outsideDiplotype("MT-RNR1\t1555A>G").getDiplotypeKey());
+    assertTrue(outsideDiplotype("CYP2C9\t\tPoor Metabolizer").getDiplotypeKey().isEmpty());
 
-    OutsideCall ugt1a1Call = new OutsideCall(s_env, "UGT1A1\t*1/*28", 1);
-    Diplotype ugt1a1Dip = new Diplotype(ugt1a1Call, s_env);
-    assertEquals(Map.of("*1", 1.0, "*28", 1.0), ugt1a1Dip.getDiplotypeKey());
+    // an outside activity score that agrees with the diplotype keeps the key
+    Diplotype agrees = outsideDiplotype("CYP2C9\t*3/*3\t\t0.0");
+    assertNull(agrees.getOutsideActivityScoreMismatch());
+    assertEquals(Map.of("*3", 2.0), agrees.getDiplotypeKey());
 
-    OutsideCall mtrnr1Call = new OutsideCall(s_env, "MT-RNR1\t1555A>G", 1);
-    Diplotype mtrnr1Dip = new Diplotype(mtrnr1Call, s_env);
-    assertEquals(Map.of("1555A>G", 1.0), mtrnr1Dip.getDiplotypeKey());
+    // an outside activity score or phenotype that contradicts the diplotype wins, so there is no key to match
+    // diplotype-keyed recommendations with
+    Diplotype scoreMismatch = outsideDiplotype("CYP2C9\t*1/*1\t\t0.0");
+    assertNotNull(scoreMismatch.getOutsideActivityScoreMismatch());
+    assertTrue(scoreMismatch.getDiplotypeKey().isEmpty());
 
-    OutsideCall phenoOnlyCall = new OutsideCall(s_env, "CYP2C9\t\tPM", 1);
-    Diplotype phenoOnlyDip = new Diplotype(phenoOnlyCall, s_env);
-    assertTrue(phenoOnlyDip.getDiplotypeKey().isEmpty());
+    Diplotype phenotypeMismatch = outsideDiplotype("UGT1A1\t*1/*1\tPoor Metabolizer");
+    assertNotNull(phenotypeMismatch.getOutsidePhenotypeMismatch());
+    assertTrue(phenotypeMismatch.getDiplotypeKey().isEmpty());
+  }
 
-    // FDA label for siponimod matches CYP2C9 by diplotypeKey only
-    Phenotyper phenotyper = new Phenotyper(s_env, null, List.of(), Set.of(cyp2c9Call), Map.of());
+  /**
+   * The FDA label for siponimod is matched by CYP2C9 diplotype only.
+   */
+  @Test
+  void testOutsideCallMatchesDiplotypeKeyedGuidance() throws IOException {
+    OutsideCall call = new OutsideCall(s_env, "CYP2C9\t*3/*3", 1);
+    Phenotyper phenotyper = new Phenotyper(s_env, null, List.of(), Set.of(call), Map.of());
     ReportContext reportContext = new ReportContext(s_env, phenotyper, null);
     DrugReport siponimod = reportContext.getDrugReport(PrescribingGuidanceSource.FDA_LABEL, "siponimod");
     assertNotNull(siponimod);
-    assertTrue(siponimod.isMatched(), "Expected FDA label siponimod guidance to match CYP2C9 *3/*3 outside call");
+    assertTrue(siponimod.isMatched());
+  }
+
+  private Diplotype outsideDiplotype(String outsideCallLine) {
+    return new Diplotype(new OutsideCall(s_env, outsideCallLine, 1), s_env);
   }
 
   private void logDiplotype(Diplotype dip) {
