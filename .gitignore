@@ -43,6 +43,8 @@ venv/
 /.agents/docs/spec/
 # superpowers design specs and plans are working files, never committed
 /docs/superpowers/
+# files agent sessions keep between sessions (build/ is wiped by clean)
+/docs/session-kept/
 # agent session checkpoints
 /story_so_far*.md
 /site/assets/
