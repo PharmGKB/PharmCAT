@@ -1,5 +1,7 @@
 package org.pharmgkb.pharmcat.reporter.model.result;
 
+import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -11,8 +13,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.pharmgkb.pharmcat.DiplotypeUtils;
 import org.pharmgkb.pharmcat.Env;
+import org.pharmgkb.pharmcat.phenotype.Phenotyper;
 import org.pharmgkb.pharmcat.phenotype.model.OutsideCall;
+import org.pharmgkb.pharmcat.reporter.ReportContext;
 import org.pharmgkb.pharmcat.reporter.TextConstants;
+import org.pharmgkb.pharmcat.reporter.model.PrescribingGuidanceSource;
 import org.pharmgkb.pharmcat.util.HaplotypeNameComparator;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -224,6 +229,46 @@ public class DiplotypeTest {
     assertThat(dip.getLookupKeys(), contains("4.0"));
     assertNull(dip.getOutsidePhenotypeMismatch());
     assertNotNull(dip.getOutsideActivityScoreMismatch());
+  }
+
+  @Test
+  void testOutsideCallDiplotypeKey() {
+    assertEquals(Map.of("*3", 2.0), outsideDiplotype("CYP2C9\t*3/*3").getDiplotypeKey());
+    assertEquals(Map.of("*1", 1.0, "*28", 1.0), outsideDiplotype("UGT1A1\t*1/*28").getDiplotypeKey());
+    assertEquals(Map.of("1555A>G", 1.0), outsideDiplotype("MT-RNR1\t1555A>G").getDiplotypeKey());
+    assertTrue(outsideDiplotype("CYP2C9\t\tPoor Metabolizer").getDiplotypeKey().isEmpty());
+
+    // an outside activity score that agrees with the diplotype keeps the key
+    Diplotype agrees = outsideDiplotype("CYP2C9\t*3/*3\t\t0.0");
+    assertNull(agrees.getOutsideActivityScoreMismatch());
+    assertEquals(Map.of("*3", 2.0), agrees.getDiplotypeKey());
+
+    // an outside activity score or phenotype that contradicts the diplotype wins, so there is no key to match
+    // diplotype-keyed recommendations with
+    Diplotype scoreMismatch = outsideDiplotype("CYP2C9\t*1/*1\t\t0.0");
+    assertNotNull(scoreMismatch.getOutsideActivityScoreMismatch());
+    assertTrue(scoreMismatch.getDiplotypeKey().isEmpty());
+
+    Diplotype phenotypeMismatch = outsideDiplotype("UGT1A1\t*1/*1\tPoor Metabolizer");
+    assertNotNull(phenotypeMismatch.getOutsidePhenotypeMismatch());
+    assertTrue(phenotypeMismatch.getDiplotypeKey().isEmpty());
+  }
+
+  /**
+   * The FDA label for siponimod is matched by CYP2C9 diplotype only.
+   */
+  @Test
+  void testOutsideCallMatchesDiplotypeKeyedGuidance() throws IOException {
+    OutsideCall call = new OutsideCall(s_env, "CYP2C9\t*3/*3", 1);
+    Phenotyper phenotyper = new Phenotyper(s_env, null, List.of(), Set.of(call), Map.of());
+    ReportContext reportContext = new ReportContext(s_env, phenotyper, null);
+    DrugReport siponimod = reportContext.getDrugReport(PrescribingGuidanceSource.FDA_LABEL, "siponimod");
+    assertNotNull(siponimod);
+    assertTrue(siponimod.isMatched());
+  }
+
+  private Diplotype outsideDiplotype(String outsideCallLine) {
+    return new Diplotype(new OutsideCall(s_env, outsideCallLine, 1), s_env);
   }
 
   private void logDiplotype(Diplotype dip) {

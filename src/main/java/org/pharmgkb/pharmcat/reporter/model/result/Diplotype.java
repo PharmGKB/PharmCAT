@@ -174,6 +174,14 @@ public class Diplotype implements Comparable<Diplotype> {
         checkPhenotype(gp);
       }
     }
+    // an outside phenotype or activity score that contradicts the diplotype wins, so only a diplotype that agrees
+    // with them can match diplotype-keyed recommendations
+    if (m_allele1 != null && m_outsidePhenotypeMismatch == null && m_outsideActivityScoreMismatch == null) {
+      addAlleleToDiplotypeKey(m_allele1.getName());
+      if (m_allele2 != null) {
+        addAlleleToDiplotypeKey(m_allele2.getName());
+      }
+    }
     annotateDiplotype(gp);
     m_label = buildLabel(false);
   }
