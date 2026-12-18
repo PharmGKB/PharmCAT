@@ -74,9 +74,10 @@ publish.
 
 ## GitHub
 
-- **`development` is the default branch**, so a commit saying `Fixes #N` closes the issue as soon as it
-  is pushed there. `Fix-for: #N` is not a closing keyword, so an issue referenced that way has to be
-  closed by hand.
+- **Reference a fixed issue with a `Fix-for: #N` trailer, not `Fixes #N`.** `development` is the default
+  branch, so a closing keyword (`Fixes`, `Closes`, `Resolves`) closes the issue as soon as the commit is
+  pushed there, before any release has the fix. `Fix-for:` is not a closing keyword: close those issues
+  by hand once the release is out (the `release-issues` skill lists them).
 - A PR whose commit was cherry-picked rather than merged doesn't show as merged. Close it by hand.
 - `gh issue view <n>` without `--json` fails in this repo with a "Projects (classic)" GraphQL error.
   Always pass `--json <fields>`.
