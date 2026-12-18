@@ -1,4 +1,6 @@
 $link-color: $blue-200;
+// just-the-docs 0.12 made code blocks white with a border: keep the earlier gray shading
+$code-background-color: $grey-lt-000;
 
 // from https://github.com/just-the-docs/just-the-docs/issues/171#issuecomment-538794741
 $callouts: (
