@@ -131,12 +131,19 @@ A diplotype's score is the combined score of its component named alleles.  A \*1
 score of 8.
 
 
+### Wobbles
+
+A named allele can be defined with an IUPAC ambiguity code at a position (a "wobble", e.g. `R` for `A` or `G`).  A
+wobble only counts toward the named allele's score if the sample has a non-reference allele there.  If the sample has
+the reference allele at that position, the wobble is not counted.
+
+
 ### Missing Positions
 
 If the sample data has missing positions that are required by a named allele definition, the position will be dropped
 from consideration.
 
-This is the only reason the score for a diplotype might be different between two samples.
+Missing positions and wobbles are the only reasons the score for a diplotype might be different between two samples.
 
 
 ### Examples
@@ -292,7 +299,14 @@ In the event that there are multiple viable calls, all calls will always be repo
 
 ### Scoring
 
-The `Named Allele Matcher` does not score combination calls because it will always return all possible matches.
+Combination calls are scored the same way as other calls, including [wobbles](#wobbles), but the `Named Allele Matcher`
+will always return all possible matches.  The score is only used to order them.
+
+When a combination could be described using more than one named allele, the named allele with the higher score is
+used.  If they tie, all descriptions are returned.  For example, a phased CYP2C19 chromosome with the core variants of
+`*17` and `g.94781859G>A` could be described as either `*2 + g.94761900C>T` or `*17 + g.94781859G>A`.  `*2` and `*17`
+each have 2 positions that count for this sample (`*2`'s other 2 positions are wobbles where the sample has the
+reference allele), so both are returned.
 
 
 ## Notes
