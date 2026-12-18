@@ -156,19 +156,19 @@
               "to": "external.system.module.version=\"${nextRelease.version}\"",
               "results": [
                 {
-                  "file": "dockstore/pipeline/PharmCAT.iml",
+                  "file": ".idea/modules/PharmCAT.iml",
                   "hasChanged": true,
                   "numMatches": 1,
                   "numReplacements": 1
                 },
                 {
-                  "file": "dockstore/pipeline/PharmCAT.main.iml",
+                  "file": ".idea/modules/PharmCAT.main.iml",
                   "hasChanged": true,
                   "numMatches": 1,
                   "numReplacements": 1
                 },
                 {
-                  "file": "dockstore/pipeline/PharmCAT.test.iml",
+                  "file": ".idea/modules/PharmCAT.test.iml",
                   "hasChanged": true,
                   "numMatches": 1,
                   "numReplacements": 1
