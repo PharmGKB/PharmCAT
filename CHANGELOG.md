@@ -1,3 +1,11 @@
+## [3.5.1](https://github.com/PharmGKB/PharmCAT/compare/v3.5.0...v3.5.1) (2026-12-18)
+
+### Bug Fixes
+
+* **phenotyper:** correct the activity score warning for outside calls ([1fe1a51](https://github.com/PharmGKB/PharmCAT/commit/1fe1a513da1e0ca6a4d1c38b6db020d5983f195f))
+* **preprocessor:** fix indentation for input basename parsing ([d1b467b](https://github.com/PharmGKB/PharmCAT/commit/d1b467be0e0dfa96318fbfefa3468a59c3973755))
+* **reporter:** populate diplotypeKey for outside calls with diplotypes ([dd2d8d4](https://github.com/PharmGKB/PharmCAT/commit/dd2d8d4a5052d5f31e1878ae8f9e40ddf412df42))
+
 ## [3.5.0](https://github.com/PharmGKB/PharmCAT/compare/v3.4.0...v3.5.0) (2026-12-18)
 
 ### Features
