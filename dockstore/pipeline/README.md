@@ -134,7 +134,7 @@ Successfully tested on v53 and v87.
 
 ### PharmCAT Version
 
-PharmCAT v3.4.0.
+PharmCAT v3.5.0.
 
 
 ## Contact

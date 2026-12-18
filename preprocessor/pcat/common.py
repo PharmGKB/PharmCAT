@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 # version is dynamically updated - DO NOT MODIFY MANUALLY
-PHARMCAT_VERSION = '3.4.0'
+PHARMCAT_VERSION = '3.5.0'
 
 # expected tool versions
 MIN_BCFTOOLS_VERSION = '1.21'

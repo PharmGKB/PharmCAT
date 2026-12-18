@@ -1,3 +1,45 @@
+## [3.5.0](https://github.com/PharmGKB/PharmCAT/compare/v3.4.0...v3.5.0) (2026-12-18)
+
+### Features
+
+* **data:** update data, with APOE and new CYP2C19 alleles and warnings ([d6c5289](https://github.com/PharmGKB/PharmCAT/commit/d6c5289c29efc69c2a8acffbec4f334f93262439)), closes [#243](https://github.com/PharmGKB/PharmCAT/issues/243)
+* **pharmcat:** handle a single allele or partial genotype on a chromosome that always has two copies ([75f2c28](https://github.com/PharmGKB/PharmCAT/commit/75f2c28f004279ed9928ca7ad49c83d6f7904011))
+* **preprocessor:** keep every ALT allele and set the PCATxCONFLICT filter when the records for a position cannot be combined ([5b2b908](https://github.com/PharmGKB/PharmCAT/commit/5b2b9084b4882586692d0eb28c8091eb7e709a26))
+
+### Bug Fixes
+
+* add a way to determine how the distribution is packaged ([045120a](https://github.com/PharmGKB/PharmCAT/commit/045120a8cfc465baa4457b24fe86e887bb2aafb3))
+* fix allele names in Outside-Call-Format docs ([27ea1bc](https://github.com/PharmGKB/PharmCAT/commit/27ea1bcd6d872ba664301651584030375a7031f7)), closes [#242](https://github.com/PharmGKB/PharmCAT/issues/242)
+* recommend bcftools 1.25 ([135d0eb](https://github.com/PharmGKB/PharmCAT/commit/135d0eb84cd995657545f4705990baa4c5cb383d))
+* **data:** fail data update if "+" usage in allele names changes ([f2596d3](https://github.com/PharmGKB/PharmCAT/commit/f2596d30d485c149661699d7c7ea388fe3dd9f6c)), closes [#242](https://github.com/PharmGKB/PharmCAT/issues/242)
+* **data:** warn instead of failing on a named allele with more than one wobble ([e9fa863](https://github.com/PharmGKB/PharmCAT/commit/e9fa86388fb7a3ebc7869d10d41d8ff341b82b52))
+* **namedAlleleMatcher:** decide chrX ploidy per gene from how its genotypes are written ([ed5be0b](https://github.com/PharmGKB/PharmCAT/commit/ed5be0b6157f5dee6c81c6d4c9ed66e5a159550e))
+* **namedAlleleMatcher:** decide ploidy from the chromosome and treat a haploid GT as partial ([4f76037](https://github.com/PharmGKB/PharmCAT/commit/4f76037362888a9d3590e5858925d4f6c48714dd))
+* **namedAlleleMatcher:** do not call a gene that has a variant in a genotype with more than two alleles ([1bf350e](https://github.com/PharmGKB/PharmCAT/commit/1bf350ef535a7ad58e6c790d10828037c19fde43))
+* **namedAlleleMatcher:** fail fast if message is not found ([feaf498](https://github.com/PharmGKB/PharmCAT/commit/feaf498c707a7c151be73011392d3d27eb0c8c1a))
+* **namedAlleleMatcher:** fix the missing AMP Tier 1 position warning ([bce11a4](https://github.com/PharmGKB/PharmCAT/commit/bce11a4e20cc8f1b7d57274ee88d46ec305bd52e))
+* **namedAlleleMatcher:** handle more than one record for a position the way the preprocessor does ([903e366](https://github.com/PharmGKB/PharmCAT/commit/903e366a9ca2bfd3ea31771197b82f6b33064d16))
+* **namedAlleleMatcher:** read a later copy of a repeated record when the first was discarded ([db67b69](https://github.com/PharmGKB/PharmCAT/commit/db67b6962d6eee01ca607c663a81d7c487199766))
+* **namedAlleleMatcher:** score wobbles the same way when finding combinations ([4a0d4f2](https://github.com/PharmGKB/PharmCAT/commit/4a0d4f25a3aed2555f1785dbf1c320303ef667b5))
+* **phenotyper:** normalize "+" in CYP2D6 and UGT1A1 outside calls ([2dc2fd8](https://github.com/PharmGKB/PharmCAT/commit/2dc2fd8fa1fe7f0b7171c096ce8a20e665d3e9e7)), closes [#242](https://github.com/PharmGKB/PharmCAT/issues/242)
+* **phenotyper:** strip CYP2D6 sub-alleles in tandem arrangements and combinations ([92abad6](https://github.com/PharmGKB/PharmCAT/commit/92abad6dc9966cf71f217c2b2f0b48253f3e13b3)), closes [#242](https://github.com/PharmGKB/PharmCAT/issues/242)
+* **preprocessor:** check each file's own samples in preprocess_multiple_files ([a42ace4](https://github.com/PharmGKB/PharmCAT/commit/a42ace47819ba76ccbfa615fc08da40a6811f079))
+* **preprocessor:** don't silently swallow PharmCAT failures with no stderr ([c409289](https://github.com/PharmGKB/PharmCAT/commit/c40928971bc048fce830e918251017255bce1211))
+* **preprocessor:** fill in missing ALT alleles with missing genotypes ([9447d0f](https://github.com/PharmGKB/PharmCAT/commit/9447d0f2485d85fd3b14fb34143096311b574595)), closes [#240](https://github.com/PharmGKB/PharmCAT/issues/240)
+* **preprocessor:** fix check_max_processes on Windows and its verbose notice ([dbebfac](https://github.com/PharmGKB/PharmCAT/commit/dbebfac2e6c8c18eb523d1973ca0116333e4361e))
+* **preprocessor:** keep a haploid chrX sample haploid when filling in reference ([a82d7e9](https://github.com/PharmGKB/PharmCAT/commit/a82d7e9f6ca1c9a1cf554d15575b0bfdd9f572d8))
+* **preprocessor:** keep each sample's number of alleles when the records for a position are joined ([e9e41ed](https://github.com/PharmGKB/PharmCAT/commit/e9e41edaf0cf2326050eeaf7873b123c8c8fc9d9))
+* **preprocessor:** keep each sample's phasing when the records for a position are joined ([eef768a](https://github.com/PharmGKB/PharmCAT/commit/eef768a2f3664ddffa80b124f13202770c7377db)), closes [#221](https://github.com/PharmGKB/PharmCAT/issues/221)
+* **preprocessor:** keep missing alleles missing when completing multi-allelic positions ([4c01562](https://github.com/PharmGKB/PharmCAT/commit/4c01562322b5f2186e7707dddb8fdaae43d95b34)), closes [#240](https://github.com/PharmGKB/PharmCAT/issues/240)
+* **preprocessor:** rewrite a genotype that cannot be combined at an INDEL position ([64b9aba](https://github.com/PharmGKB/PharmCAT/commit/64b9abae768d40840532be546d5f5c20e7c676fb))
+* **preprocessor:** use a record that is given more than once only once ([1ea918b](https://github.com/PharmGKB/PharmCAT/commit/1ea918b5ff7df4e49ea8a779ee6d6336c6540d92))
+* **reporter:** do not mention a matched genotype in the missing positions note of a gene that is not called ([c2a8569](https://github.com/PharmGKB/PharmCAT/commit/c2a856949a7a6bec1e451b5e2843e849587be4a0))
+* **reporter:** label IFNL3 alleles as variants ([5c4a20f](https://github.com/PharmGKB/PharmCAT/commit/5c4a20fc4e642745f9adaa65bed05c2729244b68))
+
+### Performance Improvements
+
+* **preprocessor:** compress the joined records once when their genotypes are fixed ([6271e10](https://github.com/PharmGKB/PharmCAT/commit/6271e10d9a7add3e2b881f4074ba7ebdadb569e9))
+
 ## [3.4.0](https://github.com/PharmGKB/PharmCAT/compare/v3.3.0...v3.4.0) (2026-07-14)
 
 ### Features

@@ -164,7 +164,7 @@ task pharmcat_pipeline_task {
   }
 
   runtime {
-    docker: "pgkb/pharmcat:3.4.0"
+    docker: "pgkb/pharmcat:3.5.0"
     memory: max_memory
     cpu: max_concurrent_processes
   }
