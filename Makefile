@@ -270,14 +270,6 @@ dockerRelease: _dockerPrep
 	docker buildx inspect pcat-builder || docker buildx create --name pcat-builder --bootstrap --platform linux/amd64,linux/arm64
 	docker buildx build --builder pcat-builder --platform linux/amd64,linux/arm64 --push --tag pgkb/pharmcat:latest --tag pgkb/pharmcat:$${version} .
 
-.PHONEY: jekyllDocker
-jekyllDocker:
-	docker build ${dockerPlatform} -t jekyll site/
-
-.PHONEY: jekyll
-jekyll:
-	docker run --rm -it -v ${ROOT_DIR}:/PharmCAT jekyll
-
 
 # used to build reference FASTA download for Zenodo
 .PHONEY: referenceFasta

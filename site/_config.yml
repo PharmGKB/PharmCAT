@@ -55,10 +55,8 @@ pharmcat_version: 3.5.1
 #   - vendor/gems/
 #   - vendor/ruby/
 exclude:
-  - .bashrc
   - .ruby-version
   - CNAME
-  - Dockerfile
   - Gemfile
   - Gemfile.lock
   - Makefile
